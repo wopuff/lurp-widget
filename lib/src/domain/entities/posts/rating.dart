@@ -1,50 +1,45 @@
-import 'package:lurp/src/domain/entities/selection.dart';
+import 'package:lurp/src/domain/entities/posts/selection.dart';
+import 'package:lurp/src/domain/entities/posts/post_content.dart';
 
-/// Represents a slider-based poll where users can vote by choosing a value along a range.
-class SliderPoll {
-  /// Creates a new [SliderPoll] instance.
-  SliderPoll({
+/// Represents a star-rating poll where users can cast numeric votes.
+class RatingPoll implements Poll {
+  /// Creates a new [RatingPoll] instance.
+  RatingPoll({
     required this.title,
     required this.siuVote,
     required this.averageValue,
     required this.voteCount,
-    required this.votes,
-    required this.valueStart,
-    required this.valueEnd,
-    required this.valueSegments,
-  }) {
-    _updateStats();
-  }
+    required this.starCount,
+  });
 
-  /// The title or question of the slider poll.
+  /// The title or question of the rating poll.
+  @override
   final String title;
 
-  /// The list of existing votes (stored or normalized).
-  List<double> votes;
+  /// The total number of stars/levels available for voting.
+  final int starCount;
 
   /// The running average value of all cast votes.
   double averageValue;
 
   /// The total number of votes cast.
+  @override
   int voteCount;
 
-  /// The vote value chosen by the currently signed-in user (SIU), if any.
-  double? siuVote;
+  @override
+  bool get hasVoted => siuVote != null;
 
-  /// The starting value of the slider range.
-  double? valueStart;
+  /// The vote value cast by the currently signed-in user (SIU), if any.
+  int? siuVote;
 
-  /// The ending value of the slider range.
-  double? valueEnd;
-
-  /// The number of discrete segments the slider range is divided into.
-  int? valueSegments;
+  /// The helper that guarantees a non-zero count of stars, falling back to [defaultStarCount].
+  int get safeStarCount => starCount <= 0 ? defaultStarCount : starCount;
 
   /// The string representation of the currently signed-in user's vote.
-  String get formattedVote => ((siuVote ?? 0) * 10).toStringAsFixed(1);
+  String get formattedVote => (siuVote ?? 0).toStringAsFixed(1);
 
   /// The string representation of the average vote score.
-  String get formattedAverage => (averageValue * 10).toStringAsFixed(1);
+  String get formattedAverage => averageValue.toStringAsFixed(1);
 
   /// The minimum length required for the poll's title.
   static const int minTitleLength = SelectionPoll.minTitleLength;
@@ -52,24 +47,27 @@ class SliderPoll {
   /// The maximum length allowed for the poll's title.
   static const int maxTitleLength = SelectionPoll.maxTitleLength;
 
+  /// The default maximum stars/options for a rating poll if none is provided.
+  static const int defaultStarCount = 5;
+
   /// Casts a new vote in the poll with [newValue].
-  void addVote(double newValue) {
+  void addVote(int newValue) {
     if (siuVote != null) return;
 
     if (voteCount <= 0) {
-      averageValue = newValue;
+      averageValue = newValue.toDouble();
       voteCount = 1;
       siuVote = newValue;
       return;
     }
 
     averageValue = (averageValue * voteCount + newValue) / (voteCount + 1);
-
     voteCount++;
     siuVote = newValue;
   }
 
   /// Removes the currently signed-in user's vote from the poll.
+  @override
   void removeVote() {
     if (siuVote == null) return;
 
@@ -81,17 +79,7 @@ class SliderPoll {
     }
 
     averageValue = (averageValue * voteCount - siuVote!) / (voteCount - 1);
-
     voteCount--;
     siuVote = null;
-  }
-
-  /// Updates internal stats by deduplicating and cleaning up the vote list.
-  void _updateStats() {
-    final uniqueVotes = votes.toSet();
-    if (siuVote != null) {
-      uniqueVotes.remove(siuVote);
-    }
-    votes = uniqueVotes.toList();
   }
 }

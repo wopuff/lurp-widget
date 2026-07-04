@@ -1,19 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:lurp/src/core/utils/string_utils.dart';
-import 'package:lurp/src/domain/entities/lurp_post.dart';
-import 'package:lurp/src/domain/entities/slider.dart';
+import 'package:lurp/src/domain/entities/entities.dart';
 import 'package:lurp/src/presentation/posts/slider/slider_markers.dart';
 import 'package:lurp/src/presentation/posts/shared/animated_stats.dart';
 
-class SliderWidget extends StatelessWidget {
-  const SliderWidget({super.key, required this.post});
+class SliderWidget extends StatefulWidget {
+  const SliderWidget({
+    super.key,
+    required this.post,
+    required this.showResults,
+    this.onVote,
+  });
   final LurpPost post;
+  final bool showResults;
+  final void Function(double value)? onVote;
 
-  SliderPoll get slider => post.slider!;
+  @override
+  State<SliderWidget> createState() => _SliderWidgetState();
+}
+
+class _SliderWidgetState extends State<SliderWidget> {
+  double? _draggingValue;
+
+  SliderPoll get slider => widget.post.slider!;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+
+    final displayValue = widget.showResults
+        ? slider.averageValue
+        : (_draggingValue ?? slider.averageValue);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,23 +49,39 @@ class SliderWidget extends StatelessWidget {
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
                         trackHeight: 30,
-                        thumbShape: SliderComponentShape.noThumb,
+                        thumbShape: widget.showResults
+                            ? SliderComponentShape.noThumb
+                            : const RoundSliderThumbShape(enabledThumbRadius: 10),
+                        disabledActiveTrackColor: colorScheme.primary,
+                        disabledInactiveTrackColor: colorScheme.secondary,
                       ),
                       child: Slider(
-                        value: slider.averageValue,
+                        value: displayValue.clamp(0.0, 1.0),
                         min: 0,
                         max: 1,
                         activeColor: colorScheme.primary,
                         inactiveColor: colorScheme.secondary,
-                        onChanged: null, // Read-only!
+                        onChanged: widget.showResults
+                            ? null
+                            : (val) {
+                                setState(() {
+                                  _draggingValue = val;
+                                });
+                              },
+                        onChangeEnd: widget.showResults
+                            ? null
+                            : (val) {
+                                widget.onVote?.call(val);
+                              },
                       ),
                     ),
-                    Positioned.fill(
-                      child: SliderMarkers(
-                        votes: slider.votes,
-                        average: slider.averageValue,
+                    if (widget.showResults)
+                      Positioned.fill(
+                        child: SliderMarkers(
+                          votes: slider.votes,
+                          average: slider.averageValue,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -57,7 +90,7 @@ class SliderWidget extends StatelessWidget {
         ),
         const SizedBox(height: 25),
         AnimatedStats(
-          hasVoted: true,
+          hasVoted: widget.showResults,
           text:
               '${slider.voteCount} ${'vote'.plural(slider.voteCount)}, ${slider.formattedAverage} average',
         ),

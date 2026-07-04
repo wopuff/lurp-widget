@@ -7,6 +7,9 @@ import 'package:lurp/src/presentation/comments/single_top_comment.dart';
 import 'package:lurp/src/domain/entities/lurp_post.dart';
 import 'package:lurp/src/domain/entities/lurp_comment.dart';
 
+import 'package:lurp/src/core/assets.dart';
+import 'package:lurp/src/presentation/common/icon_asset.dart';
+
 class PostTopComments extends StatefulWidget {
   const PostTopComments({super.key, required this.post});
   final LurpPost post;
@@ -14,8 +17,8 @@ class PostTopComments extends StatefulWidget {
   static const int commentMaxLength = 150;
 
   static Widget commentIcon(BuildContext context) {
-    return Icon(
-      Icons.chat_bubble_outline,
+    return IconAsset(
+      Assets.comment,
       color: Theme.of(context).colorScheme.primary,
       size: 17,
     );

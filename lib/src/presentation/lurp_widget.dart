@@ -25,6 +25,7 @@ class Lurp extends StatefulWidget {
     required LurpPost post,
     this.onCreatorTap,
     this.onShareTap,
+    this.onVote,
   }) : _post = post,
        _postId = null;
 
@@ -34,6 +35,7 @@ class Lurp extends StatefulWidget {
     required String postId,
     this.onCreatorTap,
     this.onShareTap,
+    this.onVote,
   }) : _post = null,
        _postId = postId;
 
@@ -56,6 +58,9 @@ class Lurp extends StatefulWidget {
 
   /// Callback function triggered when the user taps the share button on the post.
   final void Function(LurpPost post)? onShareTap;
+
+  /// Callback function triggered when a user votes on any poll post.
+  final void Function(LurpPost post)? onVote;
 
   @override
   State<Lurp> createState() => _LurpState();
@@ -147,10 +152,53 @@ class _LurpState extends State<Lurp> {
           padding: const EdgeInsets.symmetric(horizontal: 10.0),
           child: Builder(
             builder: (context) {
+              final isInteractive = widget.onVote != null;
+              final hasVoted = post.content is Poll && (post.content as Poll).hasVoted;
+              final showResults = !isInteractive || hasVoted;
+
               if (post.isThought) return ThoughtWidget(thought: post.thought!);
-              if (post.isSelection) return SelectionWidget(post: post);
-              if (post.isSlider) return SliderWidget(post: post);
-              if (post.isRating) return RatingWidget(post: post);
+              if (post.isSelection) {
+                return SelectionWidget(
+                  post: post,
+                  showResults: showResults,
+                  onVote: isInteractive && !hasVoted
+                      ? (option) {
+                          setState(() {
+                            post.addVote(option, null);
+                          });
+                          widget.onVote?.call(post);
+                        }
+                      : null,
+                );
+              }
+              if (post.isSlider) {
+                return SliderWidget(
+                  post: post,
+                  showResults: showResults,
+                  onVote: isInteractive && !hasVoted
+                      ? (value) {
+                          setState(() {
+                            post.addVote(null, value);
+                          });
+                          widget.onVote?.call(post);
+                        }
+                      : null,
+                );
+              }
+              if (post.isRating) {
+                return RatingWidget(
+                  post: post,
+                  showResults: showResults,
+                  onVote: isInteractive && !hasVoted
+                      ? (value) {
+                          setState(() {
+                            post.addVote(null, value.toDouble());
+                          });
+                          widget.onVote?.call(post);
+                        }
+                      : null,
+                );
+              }
               return const SizedBox.shrink();
             },
           ),

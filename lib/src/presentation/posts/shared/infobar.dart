@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/core/utils/color_utils.dart';
 import 'package:lurp/src/core/utils/date_utils.dart';
 
@@ -140,8 +141,7 @@ class PostInfoBarRightPart extends StatelessWidget {
           PostRatingButtons(post: post),
           if (sharePost != null)
             PostInfoBarButton(
-              iconPath:
-                  'share', // We'll change it to standard Icons in infobar_button.dart
+              iconAsset: Assets.share,
               action: isInteractable ? sharePost : null,
               spacingRight: true,
               iconSize: 16.5,
@@ -149,7 +149,7 @@ class PostInfoBarRightPart extends StatelessWidget {
             ),
           if (showInfoSheet != null)
             PostInfoBarButton(
-              iconPath: 'menu',
+              iconAsset: Assets.menu,
               iconSize: 15.5,
               action: isInteractable ? showInfoSheet : null,
             ),

@@ -65,8 +65,10 @@ class PollOptionButton extends StatelessWidget {
                   ),
             padding: EdgeInsets.zero,
             backgroundColor: Theme.of(context).colorScheme.secondary,
+            disabledBackgroundColor: Theme.of(context).colorScheme.secondary,
             surfaceTintColor: Theme.of(context).colorScheme.secondary,
             foregroundColor: Theme.of(context).colorScheme.onSecondary,
+            disabledForegroundColor: Theme.of(context).colorScheme.onSecondary,
             shadowColor: Colors.transparent,
             elevation: 0,
             shape: const RoundedRectangleBorder(

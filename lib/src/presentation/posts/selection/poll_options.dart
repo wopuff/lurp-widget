@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:lurp/src/core/theme/poll_colors.dart';
-import 'package:lurp/src/domain/entities/selection.dart';
-import 'package:lurp/src/domain/entities/lurp_post.dart';
+import 'package:lurp/src/domain/entities/entities.dart';
 import 'package:lurp/src/presentation/posts/selection/poll_option_button.dart';
 
 class PollOptionsWidget extends StatelessWidget {
-  const PollOptionsWidget({super.key, required this.post});
+  const PollOptionsWidget({
+    super.key,
+    required this.post,
+    required this.showResults,
+    this.onVote,
+  });
   final LurpPost post;
+  final bool showResults;
+  final void Function(PollOption option)? onVote;
 
   SelectionPoll get poll => post.selection!;
   List<PollOption> get options => post.selection!.options;
@@ -28,7 +34,7 @@ class PollOptionsWidget extends StatelessWidget {
           children: [
             for (PollOption option in options)
               PollOptionButton(
-                isActive: true,
+                isActive: showResults,
                 buttonWidth: buttonWidth,
                 buttonHeight: singleColumn ? null : buttonHeight,
                 singleColumn: singleColumn,
@@ -39,6 +45,7 @@ class PollOptionsWidget extends StatelessWidget {
                     : PollColors.lightList[option.colorIndex],
                 text: option.text,
                 showBorder: false,
+                onPressed: onVote != null ? () => onVote!(option) : null,
               ),
           ],
         );

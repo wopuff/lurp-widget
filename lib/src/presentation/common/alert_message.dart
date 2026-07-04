@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/core/theme/poll_colors.dart';
 import 'package:lurp/src/domain/entities/return_data.dart';
+import 'package:lurp/src/presentation/common/icon_asset.dart';
 
 class CustomAlertMessage {
   CustomAlertMessage({
@@ -223,8 +225,8 @@ class AlertMessageWidgetState extends State<AlertMessageWidget>
                   IconButton(
                     onPressed: () =>
                         CustomAlertMessage.hide(message: widget.message),
-                    icon: Icon(
-                      Icons.close,
+                    icon: IconAsset(
+                      Assets.cross,
                       color: Theme.of(context).colorScheme.onSurface,
                       size: 16,
                     ),

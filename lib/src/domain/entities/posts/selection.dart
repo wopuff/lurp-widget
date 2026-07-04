@@ -1,3 +1,5 @@
+import 'package:lurp/src/domain/entities/posts/post_content.dart';
+
 /// Represents a single option in a selection poll.
 class PollOption {
   /// Creates a new [PollOption] instance.
@@ -25,8 +27,9 @@ class PollOption {
   void decrementVoteCount() => voteCount--;
 }
 
+
 /// Represents a multiple-choice selection poll.
-class SelectionPoll {
+class SelectionPoll implements Poll {
   /// Creates a new [SelectionPoll] instance.
   SelectionPoll({
     required this.title,
@@ -52,6 +55,7 @@ class SelectionPoll {
   }
 
   /// The title or question of the selection poll.
+  @override
   final String title;
 
   /// The list of options available in this poll.
@@ -61,7 +65,11 @@ class SelectionPoll {
   String? siuVote;
 
   /// The total count of votes cast in this poll.
+  @override
   int voteCount;
+
+  @override
+  bool get hasVoted => siuVote != null && siuVote!.isNotEmpty;
 
   /// The total number of options in the poll.
   int get optionCount => options.length;
@@ -108,6 +116,7 @@ class SelectionPoll {
   }
 
   /// Removes the currently signed-in user's vote from the poll.
+  @override
   void removeVote() {
     if (siuVote == null || siuVote!.isEmpty) return;
 

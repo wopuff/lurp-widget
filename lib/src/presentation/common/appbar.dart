@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lurp/src/core/assets.dart';
+import 'package:lurp/src/presentation/common/icon_asset.dart';
 import 'package:lurp/src/presentation/common/divider.dart';
 import 'package:lurp/src/core/utils/layout_utils.dart';
 
@@ -68,8 +70,8 @@ class CustomAppbar extends StatelessWidget implements PreferredSizeWidget {
                     width: 40,
                     height: 40,
                     child: IconButton(
-                      icon: Icon(
-                        Icons.close,
+                      icon: IconAsset(
+                        Assets.cross,
                         size: 18,
                         color: Theme.of(
                           context,

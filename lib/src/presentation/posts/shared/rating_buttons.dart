@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/core/utils/color_utils.dart';
 import 'package:lurp/src/core/utils/format_utils.dart';
 import 'package:lurp/src/domain/entities/lurp_post.dart';
+import 'package:lurp/src/presentation/common/icon_asset.dart';
 import 'package:lurp/src/presentation/posts/shared/infobar_button.dart';
 
 class PostRatingButtons extends StatelessWidget {
@@ -41,7 +43,7 @@ class PostRatingButtons extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(width: 6),
-              Icon(Icons.arrow_upward, color: upColor, size: 13),
+              IconAsset(Assets.upvote, color: upColor, size: 13),
             ],
           ),
         ),
@@ -49,7 +51,10 @@ class PostRatingButtons extends StatelessWidget {
           spacingRight: true,
           roundedLeft: false,
           padding: const EdgeInsets.only(right: 2.5),
-          child: Icon(Icons.arrow_downward, color: downColor, size: 13),
+          child: Transform.rotate(
+            angle: 3.14159,
+            child: IconAsset(Assets.upvote, color: downColor, size: 13),
+          ),
         ),
       ],
     );

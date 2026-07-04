@@ -1,11 +1,5 @@
 import 'package:lurp/src/core/config.dart';
 import 'package:lurp/src/core/misc/post_type.dart';
-import 'package:lurp/src/domain/entities/media_entity.dart';
-import 'package:lurp/src/domain/entities/selection.dart';
-import 'package:lurp/src/domain/entities/ranking.dart';
-import 'package:lurp/src/domain/entities/rating.dart';
-import 'package:lurp/src/domain/entities/slider.dart';
-import 'package:lurp/src/domain/entities/thought.dart';
 import 'package:lurp/src/domain/entities/entities.dart';
 
 /// Represents a post within the Lurp system, which can be of various types (e.g. thought, selection, slider, rating, ranking).
@@ -23,12 +17,19 @@ class LurpPost {
     required this.topComments,
     required this.media,
     required this.siuRating,
-    this.selection,
-    this.thought,
-    this.slider,
-    this.rating,
-    this.ranking,
-  });
+    PostContent? content,
+    SelectionPoll? selection,
+    ThoughtPost? thought,
+    SliderPoll? slider,
+    RatingPoll? rating,
+    RankingPoll? ranking,
+  }) : content = content ??
+            thought ??
+            selection ??
+            slider ??
+            rating ??
+            ranking ??
+            EmptyContent();
 
   /// Factory constructor to create an empty [LurpPost] template with optional overrides.
   factory LurpPost.fromEmpty({
@@ -101,20 +102,23 @@ class LurpPost {
   /// The customized button text for viewing comments.
   String? viewCommentsText;
 
-  /// The selection poll content, if this is a selection/options post.
-  final ThoughtPost? thought;
+  /// The post content payload (thought or poll).
+  final PostContent content;
 
-  /// The selection poll content, if this is a selection poll.
-  final SelectionPoll? selection;
+  /// Legacy getter for the thought content if this post contains a thought.
+  ThoughtPost? get thought => content is ThoughtPost ? content as ThoughtPost : null;
 
-  /// The slider poll content, if this is a slider poll.
-  final SliderPoll? slider;
+  /// Legacy getter for the selection poll if this post contains a selection poll.
+  SelectionPoll? get selection => content is SelectionPoll ? content as SelectionPoll : null;
 
-  /// The rating poll content, if this is a rating poll.
-  final RatingPoll? rating;
+  /// Legacy getter for the slider poll if this post contains a slider poll.
+  SliderPoll? get slider => content is SliderPoll ? content as SliderPoll : null;
 
-  /// The ranking poll content, if this is a ranking poll.
-  final RankingPoll? ranking;
+  /// Legacy getter for the rating poll if this post contains a rating poll.
+  RatingPoll? get rating => content is RatingPoll ? content as RatingPoll : null;
+
+  /// Legacy getter for the ranking poll if this post contains a ranking poll.
+  RankingPoll? get ranking => content is RankingPoll ? content as RankingPoll : null;
 
   /// The relative URL route path for the post.
   String get path => '/p/$id';
@@ -123,22 +127,22 @@ class LurpPost {
   String get fullUrl => '${LurpConfig.baseUrl}/p/$id';
 
   /// Returns true if this is a plain text/thought post.
-  bool get isThought => type == thoughtType && thought != null;
+  bool get isThought => content is ThoughtPost;
 
   /// Returns true if this post contains a poll (selection, slider, rating, or ranking).
-  bool get isPoll => type != thoughtType;
+  bool get isPoll => content is Poll;
 
   /// Returns true if this is a selection/options poll.
-  bool get isSelection => type == optionType && selection != null;
+  bool get isSelection => content is SelectionPoll;
 
   /// Returns true if this is a slider poll.
-  bool get isSlider => type == sliderType && slider != null;
+  bool get isSlider => content is SliderPoll;
 
   /// Returns true if this is a rating poll.
-  bool get isRating => type == ratingType && rating != null;
+  bool get isRating => content is RatingPoll;
 
   /// Returns true if this is a ranking poll.
-  bool get isRanking => type == rankingType && ranking != null;
+  bool get isRanking => content is RankingPoll;
 
   /// Returns a list of all content type models in this post.
   List<Object?> get allContentTypes => [
@@ -153,25 +157,39 @@ class LurpPost {
   List<Object?> get allPollContent => [selection, slider, rating, ranking];
 
   /// Returns true if the post has any valid content.
-  bool get hasContent => allContentTypes.any((content) => content != null);
+  bool get hasContent => content is! EmptyContent;
 
   /// The title of the post (retrieved from selection, slider, or rating sub-elements).
-  String? get title => selection?.title ?? slider?.title ?? rating?.title;
+  String? get title {
+    final postContent = content;
+    if (postContent is Poll) {
+      return postContent.title;
+    }
+    return null;
+  }
 
   /// Casts a vote on the active poll type.
   void addVote(PollOption? option, double? value) {
-    selection?.addVote(option);
-    slider?.addVote(value ?? 0);
-    rating?.addVote(value?.toInt() ?? 0);
-    ranking?.addVote();
+    switch (content) {
+      case SelectionPoll selection:
+        selection.addVote(option);
+      case SliderPoll slider:
+        slider.addVote(value ?? 0);
+      case RatingPoll rating:
+        rating.addVote(value?.toInt() ?? 0);
+      case RankingPoll ranking:
+        ranking.addVote();
+      default:
+        break;
+    }
   }
 
   /// Removes a vote from the active poll type.
   void removeVote() {
-    selection?.removeVote();
-    slider?.removeVote();
-    rating?.removeVote();
-    ranking?.removeVote();
+    final postContent = content;
+    if (postContent is Poll) {
+      postContent.removeVote();
+    }
   }
 
   /// String constant matching the type name for a thought post.

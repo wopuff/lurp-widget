@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lurp/src/presentation/common/smart_text.dart';
-import 'package:lurp/src/domain/entities/thought.dart';
+import 'package:lurp/src/domain/entities/posts/thought.dart';
 
 class RankingWidget extends StatelessWidget {
   const RankingWidget({super.key, required this.thought});

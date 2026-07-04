@@ -3,13 +3,20 @@ import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/core/utils/string_utils.dart';
 import 'package:lurp/src/presentation/common/icon_asset.dart';
 import 'package:lurp/src/domain/entities/lurp_post.dart';
-import 'package:lurp/src/domain/entities/rating.dart';
+import 'package:lurp/src/domain/entities/posts/rating.dart';
 import 'package:lurp/src/presentation/posts/shared/animated_stats.dart';
 
 class RatingWidget extends StatefulWidget {
-  const RatingWidget({super.key, required this.post});
+  const RatingWidget({
+    super.key,
+    required this.post,
+    required this.showResults,
+    this.onVote,
+  });
 
   final LurpPost post;
+  final bool showResults;
+  final void Function(int value)? onVote;
 
   @override
   State<RatingWidget> createState() => _RatingWidgetState();
@@ -22,7 +29,7 @@ class _RatingWidgetState extends State<RatingWidget> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    final hasVoted = poll.siuVote != null;
+    final hasVoted = widget.showResults;
     final totalStars = poll.starCount <= 0 ? 5 : poll.starCount;
     final averageValue = poll.averageValue;
 
@@ -60,12 +67,7 @@ class _RatingWidgetState extends State<RatingWidget> {
                         onTap: hasVoted
                             ? null
                             : () {
-                                setState(() {
-                                  widget.post.addVote(
-                                    null,
-                                    starIndexValue.toDouble(),
-                                  );
-                                });
+                                widget.onVote?.call(starIndexValue);
                               },
                         child: Center(
                           child: Stack(

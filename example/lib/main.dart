@@ -245,7 +245,7 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
                                 body: Padding(
                                   padding: const EdgeInsets.all(16.0),
                                   child: SingleChildScrollView(
-                                    child: Lurp(postId: id),
+                                    child: Lurp(postId: id, onVote: (_) {}),
                                   ),
                                 ),
                               ),

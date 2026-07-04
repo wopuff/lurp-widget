@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/core/utils/color_utils.dart';
+import 'package:lurp/src/presentation/common/icon_asset.dart';
 
 class PostInfoBarButton extends StatelessWidget {
   const PostInfoBarButton({
@@ -13,11 +15,11 @@ class PostInfoBarButton extends StatelessWidget {
     this.connectedSpacing = false,
     this.minWidth,
     this.padding,
-    this.iconPath,
+    this.iconAsset,
     this.iconSize = 14,
   });
   final Widget? child;
-  final String? iconPath;
+  final String? iconAsset;
   final VoidCallback? action;
   final bool isActive;
 
@@ -37,15 +39,6 @@ class PostInfoBarButton extends StatelessWidget {
   static const double _minWidth = 40;
   static const double _spacing = 4;
   static const double _connectedSpacing = 2.5;
-
-  IconData _getIcon() {
-    if (iconPath == null) return Icons.share;
-    if (iconPath!.contains('share')) return Icons.share;
-    if (iconPath!.contains('menu') || iconPath!.contains('more')) {
-      return Icons.more_vert;
-    }
-    return Icons.share;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,8 +68,8 @@ class PostInfoBarButton extends StatelessWidget {
         ),
         child:
             child ??
-            Icon(
-              _getIcon(),
+            IconAsset(
+              iconAsset ?? Assets.share,
               color: Theme.of(context).colorScheme.onSurface.dim(0.5),
               size: iconSize,
             ),

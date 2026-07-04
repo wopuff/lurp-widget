@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:lurp/src/core/assets.dart';
+import 'package:lurp/src/presentation/common/icon_asset.dart';
 
 class SubmitButton extends StatelessWidget {
   const SubmitButton({super.key, this.action, this.size});
@@ -21,8 +23,8 @@ class SubmitButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(12.5),
           ),
         ),
-        child: Icon(
-          Icons.arrow_upward,
+        child: IconAsset(
+          Assets.arrowUp,
           color: Theme.of(context).colorScheme.onPrimary,
           size: 25,
         ),

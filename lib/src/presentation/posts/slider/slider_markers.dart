@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/core/theme/poll_colors.dart';
+import 'package:lurp/src/presentation/common/icon_asset.dart';
 
 class SliderMarkers extends StatelessWidget {
   const SliderMarkers({super.key, required this.votes, required this.average});
@@ -18,7 +20,7 @@ class SliderMarkers extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final trackWidth = constraints.maxWidth;
-        const double arrowSize = 20;
+        const arrowSize = 13.0;
 
         return Stack(
           clipBehavior: Clip.none,
@@ -53,7 +55,7 @@ class SliderMarkers extends StatelessWidget {
             Positioned(
               left:
                   xFor(average, trackWidth) -
-                  ((arrowSize - 2) / 2) -
+                  ((20 - 2) / 2) -
                   (average > 0.5 ? 51.3 : 0),
               top: 35,
               child: IgnorePointer(
@@ -64,8 +66,8 @@ class SliderMarkers extends StatelessWidget {
                       : TextDirection.ltr,
                   spacing: 6,
                   children: [
-                    Icon(
-                      Icons.arrow_upward,
+                    IconAsset(
+                      Assets.arrowUp,
                       size: arrowSize,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

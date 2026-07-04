@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/domain/entities/lurp_post.dart';
+import 'package:lurp/src/presentation/common/icon_asset.dart';
 
 class PostMediaGallery extends StatelessWidget {
   const PostMediaGallery({super.key, required this.post});
@@ -45,8 +47,8 @@ class PostMediaGallery extends StatelessWidget {
                             color: Colors.black.withValues(alpha: 0.5),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
-                            Icons.close,
+                          child: const IconAsset(
+                            Assets.cross,
                             color: Colors.white,
                             size: 16,
                           ),
@@ -141,8 +143,8 @@ class PostMediaGallery extends StatelessWidget {
                       color: Colors.black.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(
-                      Icons.fullscreen,
+                    child: const IconAsset(
+                      Assets.expand,
                       color: Colors.white,
                       size: 16,
                     ),
