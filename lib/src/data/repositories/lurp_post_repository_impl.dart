@@ -10,7 +10,7 @@ class LurpPostRepositoryImpl implements LurpPostRepository {
   @override
   Future<LurpPost?> getPost(String postId) async {
     try {
-      final result = await ApiClient.get('posts/post/$postId');
+      final result = await ApiClient.get('posts/slug/$postId');
       final data = result.data;
 
       if (data['success'] == true) {

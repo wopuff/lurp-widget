@@ -1,6 +1,7 @@
 ## 0.3.0
 * **Breaking Change:** Migrated all Material imports from `package:flutter/material.dart` to `package:material_ui/material_ui.dart` (`^1.14.0`). Host applications must provide `material_ui` ancestors (such as `MaterialApp`, `Theme`, and `ScaffoldMessenger`) for proper theming and snackbar support.
 * **Refactor:** Restructured post content entities under a unified `PostContent` base class (`SelectionPoll`, `SliderPoll`, `RatingPoll`, `RankingPoll`, `ThoughtPost`) while keeping backwards-compatible getters and constructor parameters on `LurpPost`, and narrowed public exports in `lib/lurp.dart`.
+* **Fixed:** Updated default web and API URLs to `https://www.lurp.se` and `https://www.lurp.se/api/posts/slug/<slug>`.
 * **Maintenance:** Updated package homepage URL to `https://www.lurp.se/en/developers` and added build directory exclusions in `analysis_options.yaml`.
 
 ## 0.2.0

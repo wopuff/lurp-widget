@@ -5,7 +5,7 @@ import 'connection_error/connection_error_stub.dart'
     if (dart.library.io) 'connection_error/connection_error_io.dart';
 
 class ApiClient {
-  ApiClient._({this.apiKey}) : baseUrl = 'https://api.lurp.it/' {
+  ApiClient._({this.apiKey}) : baseUrl = 'https://www.lurp.se/api/' {
     _dio = Dio(
       BaseOptions(
         baseUrl: baseUrl,
