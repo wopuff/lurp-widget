@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PollColors {
   static const Color orange = Color(0xFFF46D00);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PostTitle extends StatelessWidget {
   const PostTitle({super.key, required this.title, this.padding});

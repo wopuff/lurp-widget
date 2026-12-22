@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lurp/src/core/utils/url_launcher.dart';
 
 class AppLink extends StatelessWidget {

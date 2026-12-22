@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // THIS WIDGET IS SERIOUSLY NOT WORKING PROPERLY. USE 'ExpandableText' INSTEAD!
 class ExpandableWidget extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lurp/src/presentation/common/progress_indicator.dart';
 import 'package:lurp/src/domain/entities/lurp_comment.dart';
 import 'package:lurp/src/domain/usecases/get_comment_feed.dart';

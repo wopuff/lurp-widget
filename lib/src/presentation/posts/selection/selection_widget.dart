@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lurp/src/domain/entities/entities.dart';
 import 'package:lurp/src/presentation/posts/selection/poll_options.dart';
 import 'package:lurp/src/presentation/posts/selection/selection_stats.dart';
@@ -23,11 +23,7 @@ class SelectionWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PollOptionsWidget(
-          post: post,
-          showResults: showResults,
-          onVote: onVote,
-        ),
+        PollOptionsWidget(post: post, showResults: showResults, onVote: onVote),
         const SizedBox(height: 12),
         AnimatedStats(
           hasVoted: showResults,

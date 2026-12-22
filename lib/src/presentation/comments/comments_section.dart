@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lurp/src/core/utils/string_utils.dart';
 import 'package:lurp/src/presentation/common/bottom_sheet.dart';
 import 'package:lurp/src/presentation/comments/comments_section_content.dart';

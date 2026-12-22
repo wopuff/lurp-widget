@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'package:lurp/src/core/config.dart';
@@ -153,7 +153,8 @@ class _LurpState extends State<Lurp> {
           child: Builder(
             builder: (context) {
               final isInteractive = widget.onVote != null;
-              final hasVoted = post.content is Poll && (post.content as Poll).hasVoted;
+              final hasVoted =
+                  post.content is Poll && (post.content as Poll).hasVoted;
               final showResults = !isInteractive || hasVoted;
 
               if (post.isThought) return ThoughtWidget(thought: post.thought!);

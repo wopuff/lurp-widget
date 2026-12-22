@@ -1,3 +1,8 @@
+## 0.3.0
+* **Breaking Change:** Migrated all Material imports from `package:flutter/material.dart` to `package:material_ui/material_ui.dart` (`^1.14.0`). Host applications must provide `material_ui` ancestors (such as `MaterialApp`, `Theme`, and `ScaffoldMessenger`) for proper theming and snackbar support.
+* **Refactor:** Restructured post content entities under a unified `PostContent` base class (`SelectionPoll`, `SliderPoll`, `RatingPoll`, `RankingPoll`, `ThoughtPost`) while keeping backwards-compatible getters and constructor parameters on `LurpPost`, and narrowed public exports in `lib/lurp.dart`.
+* **Maintenance:** Updated package homepage URL to `https://www.lurp.se/en/developers` and added build directory exclusions in `analysis_options.yaml`.
+
 ## 0.2.0
 * **Breaking Change:** Swapped the primary `Lurp` widget constructors: the default unnamed `Lurp(...)` constructor now fetches posts dynamically from the network via `postId`, and `Lurp.local(...)` renders pre-loaded local models.
 * **Breaking Change:** Removed all development environment API parameters (`isProd` and the `dev.api.lurp.it` configuration) to route all network traffic directly to the production endpoint.

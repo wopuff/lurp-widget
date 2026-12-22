@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 extension PluralString on String {
   String plural([num count = 1, String? pluralForm]) {

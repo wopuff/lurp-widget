@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lurp/src/core/utils/string_utils.dart';
 import 'package:lurp/src/domain/entities/entities.dart';
 import 'package:lurp/src/presentation/posts/slider/slider_markers.dart';
@@ -51,7 +51,9 @@ class _SliderWidgetState extends State<SliderWidget> {
                         trackHeight: 30,
                         thumbShape: widget.showResults
                             ? SliderComponentShape.noThumb
-                            : const RoundSliderThumbShape(enabledThumbRadius: 10),
+                            : const RoundSliderThumbShape(
+                                enabledThumbRadius: 10,
+                              ),
                         disabledActiveTrackColor: colorScheme.primary,
                         disabledInactiveTrackColor: colorScheme.secondary,
                       ),

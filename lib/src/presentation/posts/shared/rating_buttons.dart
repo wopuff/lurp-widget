@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/core/utils/color_utils.dart';
 import 'package:lurp/src/core/utils/format_utils.dart';
