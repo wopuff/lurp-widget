@@ -4,6 +4,7 @@ import 'package:lurp/src/core/logger.dart';
 class LurpPostModel {
   LurpPostModel({
     required this.id,
+    this.slug,
     required this.type,
     required this.state,
     required this.authorId,
@@ -53,6 +54,7 @@ class LurpPostModel {
 
       return LurpPostModel(
         id: data['id']?.toString() ?? 'unknown_id',
+        slug: data['slug']?.toString(),
         type: data['type']?.toString() ?? 'unknown_type',
         state: data['state']?.toString() ?? 'unknown_state',
         authorId: data['authorId']?.toString() ?? LurpUser.unknownUid,
@@ -127,6 +129,7 @@ class LurpPostModel {
   }
   // Info
   final String id;
+  final String? slug;
   final String type;
   final String state;
   final DateTime createdAt;
@@ -239,6 +242,7 @@ class LurpPostModel {
 
     return LurpPost(
       id: id,
+      slug: slug,
       creator: creator,
       type: type,
       state: state,

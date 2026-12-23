@@ -7,6 +7,7 @@ class LurpPost {
   /// Creates a new [LurpPost] instance.
   LurpPost({
     required this.id,
+    this.slug,
     required this.type,
     required this.state,
     required this.createdAt,
@@ -34,6 +35,7 @@ class LurpPost {
   /// Factory constructor to create an empty [LurpPost] template with optional overrides.
   factory LurpPost.fromEmpty({
     String? id,
+    String? slug,
     String? type,
     String? state,
     DateTime? createdAt,
@@ -50,6 +52,7 @@ class LurpPost {
   }) {
     return LurpPost(
       id: id ?? '',
+      slug: slug,
       type: type ?? '',
       state: state ?? '',
       createdAt: createdAt ?? DateTime.now(),
@@ -68,6 +71,9 @@ class LurpPost {
 
   /// The unique identifier of the post.
   final String id;
+
+  /// The URL-friendly slug of the post, if available.
+  final String? slug;
 
   /// The type of post (e.g. "thought", "selection", etc.).
   final String type;
@@ -121,10 +127,10 @@ class LurpPost {
   RankingPoll? get ranking => content is RankingPoll ? content as RankingPoll : null;
 
   /// The relative URL route path for the post.
-  String get path => '/p/$id';
+  String get path => '/p/${slug ?? id}';
 
   /// The absolute URL for the post.
-  String get fullUrl => '${LurpConfig.baseUrl}/p/$id';
+  String get fullUrl => '${LurpConfig.baseUrl}/p/${slug ?? id}';
 
   /// Returns true if this is a plain text/thought post.
   bool get isThought => content is ThoughtPost;
