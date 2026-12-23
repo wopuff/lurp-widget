@@ -353,7 +353,7 @@ class _LurpState extends State<Lurp> {
 
   @override
   Widget build(BuildContext context) {
-    final themeData = _resolveTheme(context).toThemeData();
+    final themeData = _resolveTheme(context).toThemeData(Theme.of(context));
 
     return Theme(
       data: themeData,

@@ -1,8 +1,4 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:material_ui/material_ui.dart';
-import 'package:lurp/src/core/theme/build_theme.dart';
-import 'package:lurp/src/core/theme/theme_values.dart';
 
 /// Color scheme configuration for [Lurp] widgets.
 ///
@@ -15,10 +11,10 @@ class LurpTheme {
   const LurpTheme({
     this.brightness = Brightness.dark,
     this.background = const Color(0xFF0D0D0D),
-    this.primary = ThemeValues.primary,
-    this.onPrimary = ThemeValues.onPrimary,
-    this.secondary = ThemeValues.secondary,
-    this.onSecondary = ThemeValues.onSecondary,
+    this.primary = _defaultPrimary,
+    this.onPrimary = _defaultOnPrimary,
+    this.secondary = _defaultSecondary,
+    this.onSecondary = _defaultOnSecondary,
     this.surface = const Color(0xFF1A1A1A),
     this.onSurface = const Color(0xFFA0A0A0),
     this.onSurfaceVariant = const Color(0xFFCACACA),
@@ -30,14 +26,19 @@ class LurpTheme {
     return brightness == Brightness.dark ? LurpTheme.dark : LurpTheme.light;
   }
 
+  static const Color _defaultPrimary = Color(0xFFF46D00);
+  static const Color _defaultSecondary = Color(0xFF192333);
+  static const Color _defaultOnPrimary = Color(0xFFFFFFFF);
+  static const Color _defaultOnSecondary = Color(0xFFFAFAFA);
+
   /// Default dark Lurp color scheme.
   static const LurpTheme dark = LurpTheme(
     brightness: Brightness.dark,
     background: Color(0xFF0D0D0D),
-    primary: ThemeValues.primary,
-    onPrimary: ThemeValues.onPrimary,
-    secondary: ThemeValues.secondary,
-    onSecondary: ThemeValues.onSecondary,
+    primary: _defaultPrimary,
+    onPrimary: _defaultOnPrimary,
+    secondary: _defaultSecondary,
+    onSecondary: _defaultOnSecondary,
     surface: Color(0xFF1A1A1A),
     onSurface: Color(0xFFA0A0A0),
     onSurfaceVariant: Color(0xFFCACACA),
@@ -48,8 +49,8 @@ class LurpTheme {
   static const LurpTheme light = LurpTheme(
     brightness: Brightness.light,
     background: Color(0xFFF5F5F5),
-    primary: ThemeValues.primary,
-    onPrimary: ThemeValues.onPrimary,
+    primary: _defaultPrimary,
+    onPrimary: _defaultOnPrimary,
     secondary: Color(0xFFCED8E7),
     onSecondary: Color(0xFF000000),
     surface: Color(0xFFE2E2E2),
@@ -98,7 +99,6 @@ class LurpTheme {
   ColorScheme toColorScheme() {
     return ColorScheme(
       brightness: brightness,
-      background: background,
       primary: primary,
       onPrimary: onPrimary,
       secondary: secondary,
@@ -111,5 +111,39 @@ class LurpTheme {
     );
   }
 
-  ThemeData toThemeData() => buildTheme(toColorScheme());
+  ThemeData toThemeData(ThemeData base) {
+    final colors = toColorScheme();
+
+    return base.copyWith(
+      colorScheme: colors,
+      brightness: colors.brightness,
+      primaryColor: colors.primary,
+      scaffoldBackgroundColor: background,
+      cardColor: colors.surface,
+      dividerColor: colors.onSurface,
+      iconTheme: base.iconTheme.copyWith(color: colors.onSurface),
+      textTheme: base.textTheme.apply(
+        bodyColor: colors.onSurface,
+        displayColor: colors.onSurface,
+      ),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(
+        backgroundColor: colors.surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.5),
+          ),
+          elevation: 0,
+          backgroundColor: colors.secondary,
+          foregroundColor: colors.onSecondary,
+          shadowColor: Colors.transparent,
+          surfaceTintColor: background,
+          iconColor: colors.onSurface,
+          overlayColor: colors.onSurface,
+        ),
+      ),
+    );
+  }
 }

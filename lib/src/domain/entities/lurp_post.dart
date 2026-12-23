@@ -1,5 +1,5 @@
 import 'package:lurp/src/core/config.dart';
-import 'package:lurp/src/core/misc/post_type.dart';
+import 'package:lurp/src/domain/entities/posts/post_type.dart';
 import 'package:lurp/src/domain/entities/entities.dart';
 
 /// Represents a post within the Lurp system, which can be of various types (e.g. thought, selection, slider, rating, ranking).

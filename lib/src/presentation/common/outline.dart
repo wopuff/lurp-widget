@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lurp/src/core/theme/poll_colors.dart';
-import 'package:lurp/src/core/theme/theme_values.dart';
 
 class CustomOutline extends StatelessWidget {
   const CustomOutline({
@@ -96,7 +95,7 @@ class CustomOutline extends StatelessWidget {
 
       final List<Object> result = generateSegments(
         15,
-        ThemeValues.christmasRed,
+        const Color(0xFFDF1002),
         Colors.white,
       );
       final segmentColors = result[0] as List<Color>;

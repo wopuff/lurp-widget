@@ -113,8 +113,6 @@ class _CommentsSectionContentState extends State<CommentsSectionContent> {
     final itemCount = _comments.length + 1;
 
     return ListView.separated(
-      // ignore: deprecated_member_use
-      cacheExtent: 50,
       shrinkWrap: true,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(top: 6),
