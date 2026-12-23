@@ -17,6 +17,7 @@ class CustomBottomSheet {
   final double topMargin;
 
   void show(BuildContext context) {
+    final theme = Theme.of(context);
     showModalBottomSheet(
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -27,26 +28,29 @@ class CustomBottomSheet {
         maxHeight: MediaQuery.of(context).size.height - topMargin,
       ),
       barrierColor: const Color.fromARGB(150, 0, 0, 0),
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       elevation: 20,
       isScrollControlled: true,
       context: context,
       builder: (BuildContext buildContext) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CustomAppbar(title: title, alwaysShowDivider: true),
+        return Theme(
+          data: theme,
+          child: SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CustomAppbar(title: title, alwaysShowDivider: true),
 
-              // content
-              Flexible(
-                child: Padding(
-                  padding: padding,
-                  child: content ?? const SizedBox.shrink(),
+                // content
+                Flexible(
+                  child: Padding(
+                    padding: padding,
+                    child: content ?? const SizedBox.shrink(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

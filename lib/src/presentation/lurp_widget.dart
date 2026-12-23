@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/core/config.dart';
 import 'package:lurp/src/core/api/api_client.dart';
+import 'package:lurp/src/core/theme/lurp_theme.dart';
 import 'package:lurp/src/domain/entities/entities.dart';
 import 'package:lurp/src/presentation/common/bottom_sheet.dart';
 import 'package:lurp/src/presentation/common/icon_asset.dart';
@@ -29,6 +30,7 @@ class Lurp extends StatefulWidget {
   const Lurp.local({
     super.key,
     required LurpPost post,
+    this.theme,
     this.onCreatorTap,
     this.onShareTap,
     this.onVote,
@@ -39,6 +41,7 @@ class Lurp extends StatefulWidget {
   const Lurp({
     super.key,
     required String postId,
+    this.theme,
     this.onCreatorTap,
     this.onShareTap,
     this.onVote,
@@ -47,14 +50,24 @@ class Lurp extends StatefulWidget {
 
   /// Initializes the Lurp configuration and network clients.
   ///
-  /// Optionally accepts an [apiKey] if you have a Lurp API key to authenticate requests.
-  static void initialize({String? apiKey}) {
+  /// Optionally accepts an [apiKey] to authenticate requests and a default
+  /// [theme] applied to all [Lurp] widgets unless overridden per widget.
+  static void initialize({String? apiKey, LurpTheme? theme}) {
     ApiClient.initialize(apiKey: apiKey);
+    if (theme != null) {
+      LurpConfig.defaultTheme = theme;
+    }
   }
 
   /// The web base URL used for posts and profile links.
   static String get baseUrl => LurpConfig.baseUrl;
   static set baseUrl(String value) => LurpConfig.baseUrl = value;
+
+  /// Optional color scheme override for this widget.
+  ///
+  /// Falls back to the default theme passed to [Lurp.initialize], or Lurp's
+  /// built-in dark/light theme based on ambient/platform brightness.
+  final LurpTheme? theme;
 
   final LurpPost? _post;
   final String? _postId;
@@ -258,42 +271,62 @@ class _LurpState extends State<Lurp> {
     );
   }
 
+  LurpTheme _resolveTheme(BuildContext context) {
+    if (widget.theme != null) return widget.theme!;
+    if (LurpConfig.defaultTheme != null) return LurpConfig.defaultTheme!;
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark ||
+        MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+    return LurpTheme.fromBrightness(isDark ? Brightness.dark : Brightness.light);
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (widget._post != null) {
-      return _buildPostContent(context, widget._post!);
-    }
+    final themeData = _resolveTheme(context).toThemeData();
 
-    return FutureBuilder<LurpPost?>(
-      future: _postFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(20.0),
-              child: CustomProgressIndicator(),
-            ),
+    return Theme(
+      data: themeData,
+      child: Builder(
+        builder: (context) {
+          if (widget._post != null) {
+            return _buildPostContent(context, widget._post!);
+          }
+
+          return FutureBuilder<LurpPost?>(
+            future: _postFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20.0),
+                    child: CustomProgressIndicator(),
+                  ),
+                );
+              }
+              if (snapshot.hasError ||
+                  !snapshot.hasData ||
+                  snapshot.data == null) {
+                return Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(12.5),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.secondary,
+                      borderRadius: BorderRadius.circular(12.5),
+                    ),
+                    child: Text(
+                      'This post isn\'t available.',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSecondary,
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return _buildPostContent(context, snapshot.data!);
+            },
           );
-        }
-        if (snapshot.hasError || !snapshot.hasData || snapshot.data == null) {
-          return Center(
-            child: Container(
-              padding: const EdgeInsets.all(12.5),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.errorContainer,
-                borderRadius: BorderRadius.circular(12.5),
-              ),
-              child: Text(
-                'This post isn\'t available.',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.onErrorContainer,
-                ),
-              ),
-            ),
-          );
-        }
-        return _buildPostContent(context, snapshot.data!);
-      },
+        },
+      ),
     );
   }
 }
