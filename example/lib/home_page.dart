@@ -67,170 +67,144 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
           ),
         ),
       ),
-      body: Column(
-        children: [
-          // Tab buttons to toggle mock posts
-          Center(
+      body: LayoutBuilder(
+        builder: (context, viewportConstraints) {
+          return SingleChildScrollView(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
-              child: SizedBox(
-                width: double.infinity,
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(10.0, 4.0, 10.0, 12.0),
-                  child: Row(
-                    spacing: 8,
-                    children: [
-                      _buildTabButton(0, 'Selection'),
-                      _buildTabButton(1, 'Slider'),
-                      _buildTabButton(2, 'Rating'),
-                      _buildTabButton(3, 'Thought'),
-                    ],
+              constraints: BoxConstraints(
+                minHeight: viewportConstraints.maxHeight,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 8.0, bottom: 24.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Remote post load section
+                        _buildSectionTitle(context, 'Lurp(id: ...)'),
+                        const SizedBox(height: 16),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final isNarrow = constraints.maxWidth < 400;
+                              final textField = TextField(
+                                controller: _postIdController,
+                                decoration: InputDecoration(
+                                  labelText: 'Post ID',
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8.0),
+                                  ),
+                                ),
+                              );
+                              final loadButton = ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  elevation: 0,
+                                  shadowColor: Colors.transparent,
+                                  minimumSize: isNarrow
+                                      ? const Size(0, 48)
+                                      : null,
+                                  backgroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.secondaryContainer,
+                                  foregroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.onSecondaryContainer,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8.0),
+                                  ),
+                                ),
+                                icon: const Icon(Icons.download),
+                                label: const Text('Load'),
+                                onPressed: () {
+                                  final id = _postIdController.text.trim();
+                                  if (id.isEmpty) return;
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => PostPage(
+                                        postId: id,
+                                        onThemeModeChanged:
+                                            widget.onThemeModeChanged,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+
+                              if (isNarrow) {
+                                return Column(
+                                  spacing: 8,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [textField, loadButton],
+                                );
+                              }
+
+                              return IntrinsicHeight(
+                                child: Row(
+                                  spacing: 8,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(child: textField),
+                                    loadButton,
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 40),
+
+                        // Mock Widget Preview
+                        _buildSectionTitle(context, 'Lurp.local(...)'),
+                        const SizedBox(height: 10),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                          child: Row(
+                            spacing: 8,
+                            children: [
+                              _buildTabButton(0, 'Selection'),
+                              _buildTabButton(1, 'Slider'),
+                              _buildTabButton(2, 'Rating'),
+                              _buildTabButton(3, 'Thought'),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Lurp.local(
+                          post: _mockPosts[_currentIndex],
+                          theme: lurpTheme,
+                          onCreatorTap: (creator) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Tapped creator: ${creator.username}',
+                                ),
+                              ),
+                            );
+                          },
+                          onShareTap: (post) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Sharing URL: ${post.fullUrl}'),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, viewportConstraints) {
-                return SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: viewportConstraints.maxHeight,
-                    ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 600),
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            top: 8.0,
-                            bottom: 24.0,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // Mock Widget Preview
-                              _buildSectionTitle(context, 'Lurp.local(...)'),
-                              const SizedBox(height: 10),
-                              Lurp.local(
-                                post: _mockPosts[_currentIndex],
-                                theme: lurpTheme,
-                                onCreatorTap: (creator) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Tapped creator: ${creator.username}',
-                                      ),
-                                    ),
-                                  );
-                                },
-                                onShareTap: (post) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Sharing URL: ${post.fullUrl}',
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 40),
-
-                              // Live Widget Load section
-                              _buildSectionTitle(context, 'Lurp(id: ...)'),
-                              const SizedBox(height: 16),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10.0,
-                                ),
-                                child: LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    final isNarrow = constraints.maxWidth < 400;
-                                    final textField = TextField(
-                                      controller: _postIdController,
-                                      decoration: InputDecoration(
-                                        labelText: 'Post ID',
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8.0,
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                    final loadButton = ElevatedButton.icon(
-                                      style: ElevatedButton.styleFrom(
-                                        elevation: 0,
-                                        shadowColor: Colors.transparent,
-                                        minimumSize: isNarrow
-                                            ? const Size(0, 48)
-                                            : null,
-                                        backgroundColor: Theme.of(
-                                          context,
-                                        ).colorScheme.secondaryContainer,
-                                        foregroundColor: Theme.of(
-                                          context,
-                                        ).colorScheme.onSecondaryContainer,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8.0,
-                                          ),
-                                        ),
-                                      ),
-                                      icon: const Icon(Icons.download),
-                                      label: const Text('Load'),
-                                      onPressed: () {
-                                        final id = _postIdController.text
-                                            .trim();
-                                        if (id.isEmpty) return;
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) => PostPage(
-                                              postId: id,
-                                              onThemeModeChanged:
-                                                  widget.onThemeModeChanged,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                    );
-
-                                    if (isNarrow) {
-                                      return Column(
-                                        spacing: 8,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [textField, loadButton],
-                                      );
-                                    }
-
-                                    return IntrinsicHeight(
-                                      child: Row(
-                                        spacing: 8,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          Expanded(child: textField),
-                                          loadButton,
-                                        ],
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
