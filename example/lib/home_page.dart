@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lurp/lurp.dart';
-import 'live_post_page.dart';
+import 'post_page.dart';
 import 'mock_posts.dart';
 
 class ExampleHomeScreen extends StatefulWidget {
@@ -73,21 +73,19 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
           Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10.0, 4.0, 10.0, 12.0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      spacing: 8,
-                      children: [
-                        _buildTabButton(0, 'Selection'),
-                        _buildTabButton(1, 'Slider'),
-                        _buildTabButton(2, 'Rating'),
-                        _buildTabButton(3, 'Thought'),
-                      ],
-                    ),
+              child: SizedBox(
+                width: double.infinity,
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.fromLTRB(10.0, 4.0, 10.0, 12.0),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      _buildTabButton(0, 'Selection'),
+                      _buildTabButton(1, 'Slider'),
+                      _buildTabButton(2, 'Rating'),
+                      _buildTabButton(3, 'Thought'),
+                    ],
                   ),
                 ),
               ),
@@ -189,9 +187,10 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (_) => LivePostPage(
+                                            builder: (_) => PostPage(
                                               postId: id,
-                                              theme: lurpTheme,
+                                              onThemeModeChanged:
+                                                  widget.onThemeModeChanged,
                                             ),
                                           ),
                                         );
@@ -200,23 +199,20 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
 
                                     if (isNarrow) {
                                       return Column(
+                                        spacing: 8,
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
-                                        children: [
-                                          textField,
-                                          const SizedBox(height: 12),
-                                          loadButton,
-                                        ],
+                                        children: [textField, loadButton],
                                       );
                                     }
 
                                     return IntrinsicHeight(
                                       child: Row(
+                                        spacing: 8,
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
                                           Expanded(child: textField),
-                                          const SizedBox(width: 12),
                                           loadButton,
                                         ],
                                       ),

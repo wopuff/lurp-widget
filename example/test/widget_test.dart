@@ -7,6 +7,6 @@ void main() {
     await tester.pumpWidget(const Example());
 
     // Verify that our home screen loads successfully.
-    expect(find.text('Lurp Widget Demo'), findsOneWidget);
+    expect(find.text('Lurp Example'), findsOneWidget);
   });
 }
