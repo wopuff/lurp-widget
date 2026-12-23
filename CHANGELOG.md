@@ -1,8 +1,11 @@
 ## 0.3.0
 * **Breaking Change:** Migrated all Material imports from `package:flutter/material.dart` to `package:material_ui/material_ui.dart` (`^1.14.0`). Host applications must provide `material_ui` ancestors (such as `MaterialApp`, `Theme`, and `ScaffoldMessenger`) for proper theming and snackbar support.
+* **Feature:** Added `LurpTheme` (with `LurpTheme.dark`, `LurpTheme.light`, `LurpTheme.fromBrightness`, and `copyWith`) so `Lurp` widgets use Lurp's default dark/light colors out of the box while inheriting the host app's typography and supporting global (`Lurp.initialize`) or per-widget theme overrides.
+* **Feature:** Replaced the legacy post info bar and bottom sheet with a native anchored popup menu next to the post title (`@username`, `Open on Lurp`, `Share`, and post timestamp).
+* **Feature:** Redesigned comment items with pill headers and `CustomDivider` separators, and capped the embedded comments sheet to the first page with a `"View more on Lurp"` / `"Comment on Lurp"` CTA button.
 * **Refactor:** Restructured post content entities under a unified `PostContent` base class (`SelectionPoll`, `SliderPoll`, `RatingPoll`, `RankingPoll`, `ThoughtPost`) while keeping backwards-compatible getters and constructor parameters on `LurpPost`, and narrowed public exports in `lib/lurp.dart`.
-* **Fixed:** Updated default web and API URLs to `https://www.lurp.se` and `https://www.lurp.se/api/posts/slug/<slug>`.
-* **Maintenance:** Updated package homepage URL to `https://www.lurp.se/en/developers` and added build directory exclusions in `analysis_options.yaml`.
+* **Fixed:** Updated default web and API URLs to `https://www.lurp.se` and `https://www.lurp.se/api/posts/slug/<slug>`, parsed post `slug` for `post.path` / `post.fullUrl`, fixed a fixed-length list error in `GetTopComments`, and hid top comments for `Lurp.local`.
+* **Maintenance:** Consolidated theme files, removed unused Dart files and SVG assets, fixed all deprecation warnings, updated package homepage URL to `https://www.lurp.se/en/developers`, and polished the example app.
 
 ## 0.2.0
 * **Breaking Change:** Swapped the primary `Lurp` widget constructors: the default unnamed `Lurp(...)` constructor now fetches posts dynamically from the network via `postId`, and `Lurp.local(...)` renders pre-loaded local models.

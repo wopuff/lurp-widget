@@ -15,8 +15,8 @@ A premium, lightweight Flutter widget to embed interactive stats for polls, post
   - **Slider Poll**: Represents ratings on a sliding scale with average results and standard deviation indicators.
   - **Rating Poll**: Renders star ratings with pixel-perfect custom clipped layout for fractional stars.
   - **Thought Post**: Render general text posts/thoughts and announcements.
-- **Embedded Comments**: Integrated comments section loader support with cursor-based pagination out of the box.
-- **Completely Customizable**: Adheres to your app's existing `ThemeData` (background colors, fonts, card styles, and buttons).
+- **Embedded Comments**: Integrated top comments preview and comments sheet with a direct "View more on Lurp" link.
+- **Customizable Theming**: Inherits your app's typography and applies Lurp's built-in dark/light colors by default, with full color overrides via `LurpTheme`.
 
 ---
 
@@ -26,7 +26,7 @@ Add `lurp` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  lurp: ^0.0.1
+  lurp: ^0.3.0
 ```
 
 Then run:
@@ -51,6 +51,7 @@ void main() {
   // If you have a Lurp API key, you put it here when you initialize:
   Lurp.initialize(
     apiKey: 'YOUR_LURP_API_KEY', // Optional
+    theme: LurpTheme.dark, // Optional default theme (auto dark/light if omitted)
   );
   runApp(const MyApp());
 }
@@ -78,6 +79,7 @@ class PollDetailsPage extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: Lurp(
             postId: postId,
+            theme: LurpTheme.dark.copyWith(primary: Colors.orange), // Optional
             onCreatorTap: (creator) {
               // Custom navigation or action when the creator's avatar/username is tapped
               print('Tapped creator: ${creator.username}');
