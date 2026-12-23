@@ -1,9 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/core/config.dart';
 import 'package:lurp/src/core/api/api_client.dart';
 import 'package:lurp/src/domain/entities/entities.dart';
+import 'package:lurp/src/presentation/common/bottom_sheet.dart';
+import 'package:lurp/src/presentation/common/icon_asset.dart';
 import 'package:lurp/src/presentation/common/post_media_gallery.dart';
 import 'package:lurp/src/presentation/common/progress_indicator.dart';
 import 'package:lurp/src/data/repositories/lurp_post_repository_impl.dart';
@@ -14,6 +19,7 @@ import 'package:lurp/src/presentation/posts/selection/selection_widget.dart';
 import 'package:lurp/src/presentation/posts/slider/slider_widget.dart';
 import 'package:lurp/src/presentation/posts/thought/thought_widget.dart';
 import 'package:lurp/src/presentation/posts/shared/infobar.dart';
+import 'package:lurp/src/presentation/posts/shared/infobar_button.dart';
 import 'package:lurp/src/presentation/posts/shared/post_title.dart';
 
 /// A widget that displays a [LurpPost]. It can either render a local/in-memory `LurpPost` model
@@ -106,6 +112,35 @@ class _LurpState extends State<Lurp> {
     }
   }
 
+  void _showInfoSheet(BuildContext context, LurpPost post) {
+    final iconColor = Theme.of(context).colorScheme.onSurface;
+    CustomBottomSheet(
+      title: 'Post',
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (widget.onCreatorTap != null)
+            BottomMenuItem(
+              icon: IconAsset(Assets.profile, color: iconColor, size: 20),
+              text: post.creator.username,
+              action: () {
+                Navigator.of(context).pop();
+                widget.onCreatorTap!(post.creator);
+              },
+            ),
+          BottomMenuItem(
+            icon: IconAsset(Assets.share, color: iconColor, size: 20),
+            text: 'Share',
+            action: () {
+              Navigator.of(context).pop();
+              _sharePost(context, post);
+            },
+          ),
+        ],
+      ),
+    ).show(context);
+  }
+
   Widget _buildPostContent(BuildContext context, LurpPost post) {
     if (!post.hasContent) {
       return Center(
@@ -125,20 +160,28 @@ class _LurpState extends State<Lurp> {
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // post info
-        PostInfoBar(
-          post: post,
-          onCreatorTap: widget.onCreatorTap,
-          sharePost: () => _sharePost(context, post),
-        ),
-        SizedBox(height: post.isSelection ? 14 : 12.5),
-
-        // title
+        // title + menu button (aligned top right)
         if (post.title != null)
           Padding(
             padding: const EdgeInsets.only(left: 10.0, right: 10.0, bottom: 6),
-            child: PostTitle(title: post.title!),
-          ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: PostTitle(title: post.title!)),
+                const SizedBox(width: 8),
+                PostInfoBarButton(
+                  iconAsset: Assets.menu,
+                  iconSize: 15.5,
+                  iconRotation: math.pi / 2,
+                  action: () => _showInfoSheet(context, post),
+                ),
+              ],
+            ),
+          )
+        else ...[
+          PostInfoBar(showInfoSheet: () => _showInfoSheet(context, post)),
+          const SizedBox(height: 6),
+        ],
 
         // potential image
         if (post.media.isNotEmpty)

@@ -17,6 +17,7 @@ class PostInfoBarButton extends StatelessWidget {
     this.padding,
     this.iconAsset,
     this.iconSize = 14,
+    this.iconRotation = 0,
   });
   final Widget? child;
   final String? iconAsset;
@@ -32,6 +33,7 @@ class PostInfoBarButton extends StatelessWidget {
   final double? minWidth;
   final EdgeInsets? padding;
   final double iconSize;
+  final double iconRotation;
 
   static const double _height = 30;
   static const double _radius = 10;
@@ -68,10 +70,13 @@ class PostInfoBarButton extends StatelessWidget {
         ),
         child:
             child ??
-            IconAsset(
-              iconAsset ?? Assets.share,
-              color: Theme.of(context).colorScheme.onSurface.dim(0.5),
-              size: iconSize,
+            Transform.rotate(
+              angle: iconRotation,
+              child: IconAsset(
+                iconAsset ?? Assets.share,
+                color: Theme.of(context).colorScheme.onSurface.dim(0.5),
+                size: iconSize,
+              ),
             ),
       ),
     );
