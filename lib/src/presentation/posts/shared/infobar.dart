@@ -5,8 +5,8 @@ import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/presentation/posts/shared/infobar_button.dart';
 
 class PostInfoBar extends StatelessWidget {
-  const PostInfoBar({super.key, this.showInfoSheet});
-  final VoidCallback? showInfoSheet;
+  const PostInfoBar({super.key, this.onMenuTap});
+  final void Function(BuildContext buttonContext)? onMenuTap;
 
   static const double height = 30;
   static const double spacing = 4;
@@ -21,11 +21,15 @@ class PostInfoBar extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            PostInfoBarButton(
-              iconAsset: Assets.menu,
-              iconSize: 15.5,
-              iconRotation: math.pi / 2,
-              action: showInfoSheet,
+            Builder(
+              builder: (buttonContext) => PostInfoBarButton(
+                iconAsset: Assets.menu,
+                iconSize: 15.5,
+                iconRotation: math.pi / 2,
+                action: onMenuTap != null
+                    ? () => onMenuTap!(buttonContext)
+                    : null,
+              ),
             ),
           ],
         ),

@@ -2,14 +2,15 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:lurp/src/core/assets.dart';
 import 'package:lurp/src/core/config.dart';
 import 'package:lurp/src/core/api/api_client.dart';
 import 'package:lurp/src/core/theme/lurp_theme.dart';
+import 'package:lurp/src/core/utils/color_utils.dart';
+import 'package:lurp/src/core/utils/date_utils.dart';
 import 'package:lurp/src/domain/entities/entities.dart';
-import 'package:lurp/src/presentation/common/bottom_sheet.dart';
-import 'package:lurp/src/presentation/common/icon_asset.dart';
 import 'package:lurp/src/presentation/common/post_media_gallery.dart';
 import 'package:lurp/src/presentation/common/progress_indicator.dart';
 import 'package:lurp/src/data/repositories/lurp_post_repository_impl.dart';
@@ -125,33 +126,99 @@ class _LurpState extends State<Lurp> {
     }
   }
 
-  void _showInfoSheet(BuildContext context, LurpPost post) {
-    final iconColor = Theme.of(context).colorScheme.onSurface;
-    CustomBottomSheet(
-      title: 'Post',
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (widget.onCreatorTap != null)
-            BottomMenuItem(
-              icon: IconAsset(Assets.profile, color: iconColor, size: 20),
-              text: post.creator.username,
-              action: () {
-                Navigator.of(context).pop();
-                widget.onCreatorTap!(post.creator);
-              },
-            ),
-          BottomMenuItem(
-            icon: IconAsset(Assets.share, color: iconColor, size: 20),
-            text: 'Share',
-            action: () {
-              Navigator.of(context).pop();
-              _sharePost(context, post);
-            },
-          ),
-        ],
+  Future<void> _showPostMenu(BuildContext buttonContext, LurpPost post) async {
+    final theme = Theme.of(buttonContext);
+    final iconColor = theme.colorScheme.onSurface;
+    final mutedColor = iconColor.dim(0.6);
+    final textStyle = theme.textTheme.bodyMedium?.copyWith(color: iconColor);
+    final mutedStyle = theme.textTheme.bodyMedium?.copyWith(color: mutedColor);
+
+    final renderBox = buttonContext.findRenderObject() as RenderBox;
+    final overlay =
+        Overlay.of(buttonContext).context.findRenderObject() as RenderBox;
+    final position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        renderBox.localToGlobal(
+          Offset(0, renderBox.size.height + 4),
+          ancestor: overlay,
+        ),
+        renderBox.localToGlobal(
+          renderBox.size.bottomRight(const Offset(0, 4)),
+          ancestor: overlay,
+        ),
       ),
-    ).show(context);
+      Offset.zero & overlay.size,
+    );
+
+    final selected = await showMenu<String>(
+      context: buttonContext,
+      position: position,
+      color: theme.colorScheme.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      items: <PopupMenuEntry<String>>[
+        PopupMenuItem<String>(
+          value: 'creator',
+          child: Row(
+            spacing: 12,
+            children: [
+              Icon(Icons.person_outline, color: iconColor, size: 18),
+              Text('@${post.creator.username}', style: textStyle),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'open',
+          child: Row(
+            spacing: 12,
+            children: [
+              Icon(Icons.open_in_new, color: iconColor, size: 18),
+              Text('Open on Lurp', style: textStyle),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'share',
+          child: Row(
+            spacing: 12,
+            children: [
+              Icon(Icons.share_outlined, color: iconColor, size: 18),
+              Text('Share', style: textStyle),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          enabled: false,
+          child: Row(
+            spacing: 12,
+            children: [
+              Icon(Icons.schedule, color: mutedColor, size: 18),
+              Text(DateFormat.dateToWords(post.createdAt), style: mutedStyle),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    if (!mounted || selected == null) return;
+
+    if (selected == 'open') {
+      await launchUrl(
+        Uri.parse(post.fullUrl),
+        mode: LaunchMode.externalApplication,
+      );
+    } else if (selected == 'creator') {
+      if (widget.onCreatorTap != null) {
+        widget.onCreatorTap!(post.creator);
+      } else {
+        await launchUrl(
+          Uri.parse('${LurpConfig.baseUrl}/u/${post.creator.username}'),
+          mode: LaunchMode.externalApplication,
+        );
+      }
+    } else if (selected == 'share') {
+      _sharePost(context, post);
+    }
   }
 
   Widget _buildPostContent(BuildContext context, LurpPost post) {
@@ -182,17 +249,21 @@ class _LurpState extends State<Lurp> {
               children: [
                 Expanded(child: PostTitle(title: post.title!)),
                 const SizedBox(width: 8),
-                PostInfoBarButton(
-                  iconAsset: Assets.menu,
-                  iconSize: 15.5,
-                  iconRotation: math.pi / 2,
-                  action: () => _showInfoSheet(context, post),
+                Builder(
+                  builder: (buttonContext) => PostInfoBarButton(
+                    iconAsset: Assets.menu,
+                    iconSize: 15.5,
+                    iconRotation: math.pi / 2,
+                    action: () => _showPostMenu(buttonContext, post),
+                  ),
                 ),
               ],
             ),
           )
         else ...[
-          PostInfoBar(showInfoSheet: () => _showInfoSheet(context, post)),
+          PostInfoBar(
+            onMenuTap: (buttonContext) => _showPostMenu(buttonContext, post),
+          ),
           const SizedBox(height: 6),
         ],
 
