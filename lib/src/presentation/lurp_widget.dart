@@ -205,10 +205,12 @@ class _LurpState extends State<Lurp> {
           ),
         ),
 
-        const SizedBox(height: 7),
+        if (widget._post == null) ...[
+          const SizedBox(height: 7),
 
-        // top comments
-        PostTopComments(post: post),
+          // top comments
+          PostTopComments(post: post),
+        ],
       ],
     );
   }

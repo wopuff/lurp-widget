@@ -39,7 +39,7 @@ class LurpCommentRepositoryImpl implements LurpCommentRepository {
       return (commentEntities, newCursor);
     } catch (e, st) {
       logger.e('getFeed failed', error: e, stackTrace: st);
-      return (List<LurpComment?>.empty(), null);
+      return (<LurpComment?>[], null);
     }
   }
 
@@ -61,7 +61,7 @@ class LurpCommentRepositoryImpl implements LurpCommentRepository {
       return commentEntities;
     } catch (e, st) {
       logger.e('getFeed failed', error: e, stackTrace: st);
-      return List<LurpComment>.empty();
+      return <LurpComment?>[];
     }
   }
 }

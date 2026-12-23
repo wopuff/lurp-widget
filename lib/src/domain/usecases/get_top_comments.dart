@@ -19,11 +19,10 @@ class GetTopComments {
       );
 
       // Filter out null comments and comments with unknown users
-      comments.removeWhere(
-        (comment) => comment == null || comment.creator.isUnknown(),
-      );
-
-      return comments.cast();
+      return comments
+          .whereType<LurpComment>()
+          .where((comment) => !comment.creator.isUnknown())
+          .toList();
     } catch (e) {
       logger.e('GetTopComments: $e');
       return [];
