@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lurp/lurp.dart';
 
 class LivePostPage extends StatelessWidget {
-  const LivePostPage({super.key, required this.postId});
+  const LivePostPage({super.key, required this.postId, this.theme});
 
   final String postId;
+  final LurpTheme? theme;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +48,7 @@ class LivePostPage extends StatelessWidget {
                   constraints: const BoxConstraints(maxWidth: 600),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    child: Lurp(postId: postId, onVote: (_) {}),
+                    child: Lurp(postId: postId, theme: theme, onVote: (_) {}),
                   ),
                 ),
               ),

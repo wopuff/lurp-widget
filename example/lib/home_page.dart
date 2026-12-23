@@ -4,9 +4,16 @@ import 'live_post_page.dart';
 import 'mock_posts.dart';
 
 class ExampleHomeScreen extends StatefulWidget {
-  const ExampleHomeScreen({super.key, this.initialPostId = ''});
+  const ExampleHomeScreen({
+    super.key,
+    this.initialPostId = '',
+    required this.themeMode,
+    required this.onThemeModeChanged,
+  });
 
   final String initialPostId;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
 
   @override
   State<ExampleHomeScreen> createState() => _ExampleHomeScreenState();
@@ -29,17 +36,33 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = widget.themeMode == ThemeMode.dark;
+    final lurpTheme = isDark ? LurpTheme.dark : LurpTheme.light;
+
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
         centerTitle: true,
         title: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
-          child: const SizedBox(
+          child: SizedBox(
             width: double.infinity,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10.0),
-              child: Text('Lurp Widget Demo'),
+              padding: const EdgeInsets.only(left: 10.0, right: 2.0),
+              child: Row(
+                children: [
+                  const Expanded(child: Text('Lurp Example')),
+                  IconButton(
+                    tooltip: isDark
+                        ? 'Switch to light mode'
+                        : 'Switch to dark mode',
+                    icon: Icon(isDark ? Icons.dark_mode : Icons.light_mode),
+                    onPressed: () => widget.onThemeModeChanged(
+                      isDark ? ThemeMode.light : ThemeMode.dark,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -95,6 +118,7 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
                               const SizedBox(height: 10),
                               Lurp.local(
                                 post: _mockPosts[_currentIndex],
+                                theme: lurpTheme,
                                 onCreatorTap: (creator) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
@@ -165,8 +189,10 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder: (_) =>
-                                                LivePostPage(postId: id),
+                                            builder: (_) => LivePostPage(
+                                              postId: id,
+                                              theme: lurpTheme,
+                                            ),
                                           ),
                                         );
                                       },
@@ -241,6 +267,7 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
   Widget _buildTabButton(int index, String label) {
     final isSelected = _currentIndex == index;
     return ChoiceChip(
+      showCheckmark: false,
       label: Text(label),
       selected: isSelected,
       onSelected: (selected) {
