@@ -153,113 +153,218 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Lurp Widget Demo'), centerTitle: true),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Tab buttons to toggle mock posts
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8.0,
-                    horizontal: 4.0,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _buildTabButton(0, 'Selection'),
-                      _buildTabButton(1, 'Slider'),
-                      _buildTabButton(2, 'Rating'),
-                      _buildTabButton(3, 'Thought'),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              // Mock Widget Preview
-              Text(
-                'Mock Widget Preview (Offline)',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Lurp.local(
-                post: _mockPosts[_currentIndex],
-                onCreatorTap: (creator) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Tapped creator: ${creator.username}'),
-                    ),
-                  );
-                },
-                onShareTap: (post) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Sharing URL: ${post.fullUrl}')),
-                  );
-                },
-              ),
-              const SizedBox(height: 40),
-
-              const Divider(),
-              const SizedBox(height: 20),
-
-              // Live Widget Load section
-              Text(
-                'Live Widget Preview (Requires backend / apiKey)',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.secondary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    children: [
-                      TextField(
-                        controller: _postIdController,
-                        decoration: const InputDecoration(
-                          labelText: 'Post ID',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ElevatedButton.icon(
-                        icon: const Icon(Icons.download),
-                        label: const Text('Load Live Lurp'),
-                        onPressed: () {
-                          final id = _postIdController.text.trim();
-                          if (id.isEmpty) return;
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => Scaffold(
-                                appBar: AppBar(title: Text('Live Post: $id')),
-                                body: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: SingleChildScrollView(
-                                    child: Lurp(postId: id, onVote: (_) {}),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+      appBar: AppBar(
+        titleSpacing: 0,
+        centerTitle: true,
+        title: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: const SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10.0),
+              child: Text('Lurp Widget Demo'),
+            ),
           ),
         ),
+      ),
+      body: SingleChildScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4.0, bottom: 16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Tab buttons to toggle mock posts
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        spacing: 8,
+                        children: [
+                          _buildTabButton(0, 'Selection'),
+                          _buildTabButton(1, 'Slider'),
+                          _buildTabButton(2, 'Rating'),
+                          _buildTabButton(3, 'Thought'),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Mock Widget Preview
+                  _buildSectionTitle(context, 'Lurp.local(...)'),
+                  const SizedBox(height: 10),
+                  Lurp.local(
+                    post: _mockPosts[_currentIndex],
+                    onCreatorTap: (creator) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Tapped creator: ${creator.username}'),
+                        ),
+                      );
+                    },
+                    onShareTap: (post) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Sharing URL: ${post.fullUrl}')),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 40),
+
+                  // Live Widget Load section
+                  _buildSectionTitle(context, 'Lurp(id: ...)'),
+                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                    child: Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Live Widget Preview',
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final isNarrow = constraints.maxWidth < 400;
+                                final textField = TextField(
+                                  controller: _postIdController,
+                                  decoration: InputDecoration(
+                                    labelText: 'Post ID',
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8.0),
+                                    ),
+                                  ),
+                                );
+                                final loadButton = ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    elevation: 0,
+                                    shadowColor: Colors.transparent,
+                                    minimumSize: isNarrow
+                                        ? const Size(0, 48)
+                                        : null,
+                                    backgroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.secondaryContainer,
+                                    foregroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.onSecondaryContainer,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8.0),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.download),
+                                  label: const Text('Load Post'),
+                                  onPressed: () {
+                                    final id = _postIdController.text.trim();
+                                    if (id.isEmpty) return;
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => Scaffold(
+                                          appBar: AppBar(
+                                            title: Text('Live Post: $id'),
+                                          ),
+                                          body: SingleChildScrollView(
+                                            child: Center(
+                                              child: ConstrainedBox(
+                                                constraints:
+                                                    const BoxConstraints(
+                                                      maxWidth: 600,
+                                                    ),
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        vertical: 16.0,
+                                                      ),
+                                                  child: Lurp(
+                                                    postId: id,
+                                                    onVote: (_) {},
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+
+                                if (isNarrow) {
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      textField,
+                                      const SizedBox(height: 12),
+                                      loadButton,
+                                    ],
+                                  );
+                                }
+
+                                return IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Expanded(child: textField),
+                                      const SizedBox(width: 12),
+                                      loadButton,
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(BuildContext context, String title) {
+    final color = Theme.of(context).colorScheme.primary;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3.0),
+            child: Icon(Icons.code, size: 20, color: color),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.bold,
+              height: 1.0,
+            ),
+          ),
+        ],
       ),
     );
   }
