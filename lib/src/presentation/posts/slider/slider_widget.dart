@@ -27,6 +27,10 @@ class _SliderWidgetState extends State<SliderWidget> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final minVal = slider.valueStart ?? 0;
+    final maxVal = slider.valueEnd ?? 1;
+    final hasDeviatingRange = minVal != 0 || maxVal != 1;
+    final showMarkersOrLabels = widget.showResults || hasDeviatingRange;
 
     final displayValue = widget.showResults
         ? slider.averageValue
@@ -58,9 +62,14 @@ class _SliderWidgetState extends State<SliderWidget> {
                         disabledInactiveTrackColor: colorScheme.secondary,
                       ),
                       child: Slider(
-                        value: displayValue.clamp(0.0, 1.0),
-                        min: 0,
-                        max: 1,
+                        value: displayValue.clamp(minVal, maxVal),
+                        min: minVal,
+                        max: maxVal,
+                        divisions:
+                            (slider.valueSegments != null &&
+                                slider.valueSegments! > 0)
+                            ? slider.valueSegments
+                            : null,
                         activeColor: colorScheme.primary,
                         inactiveColor: colorScheme.secondary,
                         onChanged: widget.showResults
@@ -77,11 +86,14 @@ class _SliderWidgetState extends State<SliderWidget> {
                               },
                       ),
                     ),
-                    if (widget.showResults)
+                    if (showMarkersOrLabels)
                       Positioned.fill(
                         child: SliderMarkers(
                           votes: slider.votes,
                           average: slider.averageValue,
+                          valueStart: minVal,
+                          valueEnd: maxVal,
+                          showStats: widget.showResults,
                         ),
                       ),
                   ],
@@ -90,7 +102,7 @@ class _SliderWidgetState extends State<SliderWidget> {
             ),
           ],
         ),
-        const SizedBox(height: 25),
+        SizedBox(height: showMarkersOrLabels ? 25 : 0),
         AnimatedStats(
           hasVoted: widget.showResults,
           text:

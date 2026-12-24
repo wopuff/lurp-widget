@@ -25,9 +25,9 @@ List<LurpPost> createMockPosts() {
       createdAt: DateTime.now().subtract(const Duration(days: 1)),
       slider: SliderPoll(
         title: 'Rate the developer experience of Flutter 3.x (0 to 10):',
-        averageValue: 0.87,
+        averageValue: 8.7,
         voteCount: 320,
-        votes: [0.8, 0.9, 1.0, 0.8],
+        votes: [8.0, 9.0, 10.0, 8.0],
         valueStart: 0.0,
         valueEnd: 10.0,
         valueSegments: 10,

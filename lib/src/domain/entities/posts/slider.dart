@@ -50,11 +50,21 @@ class SliderPoll implements Poll {
   /// The number of discrete segments the slider range is divided into.
   int? valueSegments;
 
+  bool get _isDefaultUnitRange =>
+      (valueStart ?? 0) == 0 && (valueEnd ?? 1) == 1;
+
   /// The formatted representation of the user's vote.
-  String get formattedVote => ((userVote ?? 0) * 10).toStringAsFixed(1);
+  String get formattedVote {
+    if (userVote == null) return '0';
+    final display = _isDefaultUnitRange ? userVote! * 10 : userVote!;
+    return display.toStringAsFixed(1);
+  }
 
   /// The formatted representation of the average vote score.
-  String get formattedAverage => (averageValue * 10).toStringAsFixed(1);
+  String get formattedAverage {
+    final display = _isDefaultUnitRange ? averageValue * 10 : averageValue;
+    return display.toStringAsFixed(1);
+  }
 
   /// Casts a new vote in the poll with [newValue].
   void addVote(double newValue) {

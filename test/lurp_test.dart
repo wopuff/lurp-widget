@@ -29,6 +29,24 @@ void main() {
       expect(PollOption(text: 'Dart', voteCount: 1).key, 'Dart');
     });
 
+    test('SliderPoll formats default 0..1 range on 0..10 scale and custom ranges as-is', () {
+      final unitSlider = SliderPoll(
+        title: 'Default scale',
+        averageValue: 0.87,
+        voteCount: 10,
+      );
+      expect(unitSlider.formattedAverage, '8.7');
+
+      final customSlider = SliderPoll(
+        title: 'Percent scale',
+        averageValue: 73.5,
+        voteCount: 10,
+        valueStart: 0,
+        valueEnd: 100,
+      );
+      expect(customSlider.formattedAverage, '73.5');
+    });
+
     test('RemoteLurpPost uses slug in path and fullUrl, falling back to id', () {
       final withSlug = RemoteLurpPost(
         id: 'uuid-1234',
