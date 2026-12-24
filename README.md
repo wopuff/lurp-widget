@@ -26,7 +26,7 @@ Add `lurp` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  lurp: ^0.3.0
+  lurp: ^0.4.0
 ```
 
 Then run:
@@ -78,7 +78,7 @@ class PollDetailsPage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Lurp(
-            postId: postId,
+            id: postId,
             theme: LurpTheme.dark.copyWith(primary: Colors.orange), // Optional
             onCreatorTap: (creator) {
               // Custom navigation or action when the creator's avatar/username is tapped

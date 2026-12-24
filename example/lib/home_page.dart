@@ -6,12 +6,12 @@ import 'mock_posts.dart';
 class ExampleHomeScreen extends StatefulWidget {
   const ExampleHomeScreen({
     super.key,
-    this.initialPostId = '',
+    this.initialId = '',
     required this.themeMode,
     required this.onThemeModeChanged,
   });
 
-  final String initialPostId;
+  final String initialId;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeModeChanged;
 
@@ -22,7 +22,7 @@ class ExampleHomeScreen extends StatefulWidget {
 class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
   int _currentIndex = 0;
   late final TextEditingController _postIdController = TextEditingController(
-    text: widget.initialPostId,
+    text: widget.initialId,
   );
 
   // List of mock posts to render directly using Lurp

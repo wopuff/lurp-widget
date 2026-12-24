@@ -1,16 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:lurp/src/domain/entities/return_data.dart';
 import 'package:lurp/src/presentation/common/appbar.dart';
 
 class CustomBottomSheet {
   CustomBottomSheet({
-    this.error,
     this.title = '',
     this.content,
     this.padding = EdgeInsets.zero,
     this.topMargin = 40,
   });
-  final ReturnData? error;
   final String title;
   final Widget? content;
   final EdgeInsets padding;

@@ -64,7 +64,7 @@ class PostPage extends StatelessWidget {
                   constraints: const BoxConstraints(maxWidth: 600),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16.0),
-                    child: Lurp(postId: postId, theme: lurpTheme),
+                    child: Lurp(id: postId, theme: lurpTheme),
                   ),
                 ),
               ),

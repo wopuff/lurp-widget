@@ -232,7 +232,7 @@ class LurpPostModel {
 
     final mappedMedia =
         media?.map((m) {
-          return MediaEntity(
+          return LurpMedia(
             key: m['id'],
             url: m['url'],
             sortOrder: m['sortOrder'],

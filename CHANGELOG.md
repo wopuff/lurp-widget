@@ -1,3 +1,9 @@
+## 0.4.0
+* **Breaking Change:** Renamed the `Lurp` constructor parameter `postId` to `id` (`Lurp(id: ...)`).
+* **Feature:** Renamed `MediaEntity` to `LurpMedia` and exported it from `package:lurp/lurp.dart` for `Lurp.local(...)` media support.
+* **Refactor:** Simplified the internal data layer by consolidating repository and usecase wrappers into `LurpApiService`, and removed unused `ReturnData` and `core/exceptions/` files.
+* **Testing:** Added unit and widget tests for `LurpPost` / `LurpPostModel` slug parsing, `LurpTheme` presets, and `Lurp.local` rendering.
+
 ## 0.3.0
 * **Breaking Change:** Migrated all Material imports from `package:flutter/material.dart` to `package:material_ui/material_ui.dart` (`^1.14.0`). Host applications must provide `material_ui` ancestors (such as `MaterialApp`, `Theme`, and `ScaffoldMessenger`) for proper theming and snackbar support.
 * **Feature:** Added `LurpTheme` (with `LurpTheme.dark`, `LurpTheme.light`, `LurpTheme.fromBrightness`, and `copyWith`) so `Lurp` widgets use Lurp's default dark/light colors out of the box while inheriting the host app's typography and supporting global (`Lurp.initialize`) or per-widget theme overrides.

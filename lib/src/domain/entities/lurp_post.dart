@@ -44,7 +44,7 @@ class LurpPost {
     int? downvoteCount,
     LurpUser? creator,
     List<LurpComment>? topComments,
-    List<MediaEntity>? media,
+    List<LurpMedia>? media,
     String? viewCommentsText,
     SelectionPoll? poll,
     ThoughtPost? thought,
@@ -91,7 +91,7 @@ class LurpPost {
   final List<LurpComment>? topComments;
 
   /// The media attachments (images, videos, etc.) in this post.
-  final List<MediaEntity> media;
+  final List<LurpMedia> media;
 
   /// The total count of comments on this post.
   int commentCount;

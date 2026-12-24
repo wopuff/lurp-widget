@@ -10,6 +10,5 @@ export 'package:lurp/src/domain/entities/posts/ranking.dart';
 export 'package:lurp/src/domain/entities/posts/post_content.dart';
 
 
-export 'package:lurp/src/domain/entities/return_data.dart';
-export 'package:lurp/src/domain/entities/media_entity.dart';
+export 'package:lurp/src/domain/entities/lurp_media.dart';
 export 'package:lurp/src/domain/entities/comments_feed.dart';

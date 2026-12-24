@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lurp/src/core/utils/string_utils.dart';
-import 'package:lurp/src/domain/usecases/get_top_comments.dart';
-import 'package:lurp/src/data/repositories/lurp_comment_repository_impl.dart';
+import 'package:lurp/src/data/lurp_api_service.dart';
 import 'package:lurp/src/presentation/comments/comments_section.dart';
 import 'package:lurp/src/presentation/comments/single_top_comment.dart';
 import 'package:lurp/src/domain/entities/lurp_post.dart';
@@ -38,10 +37,7 @@ class _PostTopCommentsState extends State<PostTopComments> {
   }
 
   void _loadTopComments() {
-    final getTopComments = GetTopComments(
-      repository: LurpCommentRepositoryImpl(),
-    );
-    _topCommentsFuture = getTopComments.call(widget.post);
+    _topCommentsFuture = const LurpApiService().getTopComments(widget.post);
   }
 
   void _onPressed(BuildContext context) {

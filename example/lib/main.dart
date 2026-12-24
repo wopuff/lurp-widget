@@ -39,7 +39,7 @@ class _ExampleState extends State<Example> {
         ),
       ),
       home: ExampleHomeScreen(
-        initialPostId: widget.initialId,
+        initialId: widget.initialId,
         themeMode: _themeMode,
         onThemeModeChanged: (mode) {
           setState(() {

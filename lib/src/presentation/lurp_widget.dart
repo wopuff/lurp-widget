@@ -13,8 +13,7 @@ import 'package:lurp/src/core/utils/date_utils.dart';
 import 'package:lurp/src/domain/entities/entities.dart';
 import 'package:lurp/src/presentation/common/post_media_gallery.dart';
 import 'package:lurp/src/presentation/common/progress_indicator.dart';
-import 'package:lurp/src/data/repositories/lurp_post_repository_impl.dart';
-import 'package:lurp/src/domain/usecases/get_post.dart';
+import 'package:lurp/src/data/lurp_api_service.dart';
 import 'package:lurp/src/presentation/comments/top_comments.dart';
 import 'package:lurp/src/presentation/posts/rating/rating_widget.dart';
 import 'package:lurp/src/presentation/posts/selection/selection_widget.dart';
@@ -27,6 +26,17 @@ import 'package:lurp/src/presentation/posts/shared/post_title.dart';
 /// A widget that displays a [LurpPost]. It can either render a local/in-memory `LurpPost` model
 /// immediately or fetch a post by its ID dynamically from the Lurp API.
 class Lurp extends StatefulWidget {
+  /// Fetches a post by its ID from the Lurp API and renders it.
+  const Lurp({
+    super.key,
+    required String id,
+    this.theme,
+    this.onCreatorTap,
+    this.onShareTap,
+    this.onVote,
+  }) : _post = null,
+       _postId = id;
+
   /// Renders a post directly using the provided [LurpPost] entity.
   const Lurp.local({
     super.key,
@@ -37,17 +47,6 @@ class Lurp extends StatefulWidget {
     this.onVote,
   }) : _post = post,
        _postId = null;
-
-  /// Fetches a post by its ID from the Lurp API and renders it.
-  const Lurp({
-    super.key,
-    required String postId,
-    this.theme,
-    this.onCreatorTap,
-    this.onShareTap,
-    this.onVote,
-  }) : _post = null,
-       _postId = postId;
 
   /// Initializes the Lurp configuration and network clients.
   ///
@@ -105,8 +104,7 @@ class _LurpState extends State<Lurp> {
 
   void _loadPost() {
     if (widget._postId != null) {
-      final getPost = GetPost(repository: LurpPostRepositoryImpl());
-      _postFuture = getPost.call(widget._postId!);
+      _postFuture = const LurpApiService().getPost(widget._postId!);
     } else {
       _postFuture = null;
     }
@@ -348,7 +346,9 @@ class _LurpState extends State<Lurp> {
     final isDark =
         Theme.of(context).brightness == Brightness.dark ||
         MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    return LurpTheme.fromBrightness(isDark ? Brightness.dark : Brightness.light);
+    return LurpTheme.fromBrightness(
+      isDark ? Brightness.dark : Brightness.light,
+    );
   }
 
   @override

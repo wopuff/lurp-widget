@@ -2,9 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:lurp/src/presentation/common/divider.dart';
 import 'package:lurp/src/presentation/common/progress_indicator.dart';
+import 'package:lurp/src/data/lurp_api_service.dart';
 import 'package:lurp/src/domain/entities/lurp_comment.dart';
-import 'package:lurp/src/domain/usecases/get_comment_feed.dart';
-import 'package:lurp/src/data/repositories/lurp_comment_repository_impl.dart';
 import 'package:lurp/src/presentation/comments/comment_widget.dart';
 import 'package:lurp/src/domain/entities/lurp_post.dart';
 
@@ -20,12 +19,10 @@ class _CommentsSectionContentState extends State<CommentsSectionContent> {
   final List<LurpComment> _comments = [];
   bool _isLoading = false;
   bool _hasMore = false;
-  late final GetCommentFeed _getCommentFeed;
 
   @override
   void initState() {
     super.initState();
-    _getCommentFeed = GetCommentFeed(repository: LurpCommentRepositoryImpl());
     _loadComments();
   }
 
@@ -37,7 +34,7 @@ class _CommentsSectionContentState extends State<CommentsSectionContent> {
     });
 
     try {
-      final feed = await _getCommentFeed.call(widget.post, null);
+      final feed = await const LurpApiService().getCommentsFeed(widget.post);
       if (!mounted) return;
       setState(() {
         _comments.addAll(feed.comments);
