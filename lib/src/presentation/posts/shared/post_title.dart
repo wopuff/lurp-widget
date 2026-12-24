@@ -7,9 +7,9 @@ class PostTitle extends StatelessWidget {
 
   double get titleFontSize {
     // decide title font size based on title length
-    double titleFontSize = 18;
+    double titleFontSize = 20;
     if (title.length >= 120) {
-      titleFontSize = 17;
+      titleFontSize = 18;
     }
     return titleFontSize;
   }
@@ -22,8 +22,8 @@ class PostTitle extends StatelessWidget {
         title,
         style: Theme.of(context).textTheme.titleMedium!.copyWith(
           fontSize: titleFontSize,
-          color: Theme.of(context).colorScheme.onSurface,
-          fontWeight: FontWeight.w400,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
         ),
         textAlign: TextAlign.start,
       ),

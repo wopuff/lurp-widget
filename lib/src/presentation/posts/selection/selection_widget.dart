@@ -24,7 +24,6 @@ class SelectionWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PollOptionsWidget(post: post, showResults: showResults, onVote: onVote),
-        const SizedBox(height: 12),
         AnimatedStats(
           hasVoted: showResults,
           child: SelectionStats(post: post),
