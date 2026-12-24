@@ -2,46 +2,46 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lurp/lurp.dart';
 import 'package:lurp/src/data/models/lurp_post_model.dart';
+import 'package:lurp/src/domain/entities/remote_lurp_post.dart';
 
 void main() {
-  final creator = LurpUser(
-    uid: 'user-1',
-    username: 'tester',
-    flatUsername: 'tester',
-    rank: 'member',
-  );
+  const creator = 'tester';
 
-  LurpPost makeSelectionPost({String? slug}) => LurpPost(
-    id: 'uuid-1234',
-    slug: slug,
-    type: 'selection',
-    state: 'visible',
-    createdAt: DateTime(2026, 1, 1),
-    commentCount: 2,
-    upvoteCount: 10,
-    downvoteCount: 1,
-    creator: creator,
-    topComments: [],
-    media: [],
-    siuRating: '',
-    selection: SelectionPoll(
-      title: 'Best language?',
-      options: [
-        PollOption(key: 'dart', text: 'Dart', voteCount: 10),
-        PollOption(key: 'rust', text: 'Rust', voteCount: 5),
-      ],
-      siuVote: null,
-      voteCount: 15,
-    ),
-  );
+  LurpPost makeSelectionPost({String? postCreator, DateTime? createdAt}) =>
+      LurpPost(
+        creator: postCreator,
+        createdAt: createdAt,
+        selection: SelectionPoll(
+          title: 'Best language?',
+          options: [
+            PollOption(key: 'dart', text: 'Dart', voteCount: 10),
+            PollOption(key: 'rust', text: 'Rust', voteCount: 5),
+          ],
+        ),
+      );
 
   group('LurpPost & LurpPostModel', () {
-    test('uses slug in path and fullUrl when present, falling back to id', () {
-      final withSlug = makeSelectionPost(slug: 'my-slug');
+    test('local LurpPost has null path/fullUrl and auto-sums selection votes', () {
+      final local = makeSelectionPost();
+      expect(local.path, isNull);
+      expect(local.fullUrl, isNull);
+      expect(local.selection?.voteCount, 15);
+      expect(PollOption(text: 'Dart', voteCount: 1).key, 'Dart');
+    });
+
+    test('RemoteLurpPost uses slug in path and fullUrl, falling back to id', () {
+      final withSlug = RemoteLurpPost(
+        id: 'uuid-1234',
+        slug: 'my-slug',
+        commentCount: 2,
+      );
       expect(withSlug.path, '/p/my-slug');
       expect(withSlug.fullUrl, '${Lurp.baseUrl}/p/my-slug');
 
-      final withoutSlug = makeSelectionPost();
+      final withoutSlug = RemoteLurpPost(
+        id: 'uuid-1234',
+        commentCount: 0,
+      );
       expect(withoutSlug.path, '/p/uuid-1234');
       expect(withoutSlug.fullUrl, '${Lurp.baseUrl}/p/uuid-1234');
     });
@@ -74,7 +74,7 @@ void main() {
       expect(entity.fullUrl, '${Lurp.baseUrl}/p/eLXplNKyfrb');
       expect(entity.isSelection, isTrue);
       expect(entity.selection?.options.length, 2);
-      expect(entity.creator.username, 'alice');
+      expect(entity.creator, 'alice');
     });
   });
 
@@ -100,7 +100,12 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: Lurp.local(post: makeSelectionPost(slug: 'abc')),
+            body: Lurp.local(
+              post: makeSelectionPost(
+                postCreator: creator,
+                createdAt: DateTime(2026, 1, 1),
+              ),
+            ),
           ),
         ),
       );
@@ -111,19 +116,10 @@ void main() {
       expect(find.text('Rust'), findsOneWidget);
     });
 
-    testWidgets('renders thought post', (tester) async {
+    testWidgets('renders minimal thought post without menu metadata', (
+      tester,
+    ) async {
       final thoughtPost = LurpPost(
-        id: 't-1',
-        type: 'thought',
-        state: 'visible',
-        createdAt: DateTime(2026, 1, 1),
-        commentCount: 0,
-        upvoteCount: 0,
-        downvoteCount: 0,
-        creator: creator,
-        topComments: [],
-        media: [],
-        siuRating: '',
         thought: ThoughtPost(text: 'Hello from Lurp!'),
       );
 

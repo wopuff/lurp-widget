@@ -80,9 +80,9 @@ class PollDetailsPage extends StatelessWidget {
           child: Lurp(
             id: postId,
             theme: LurpTheme.dark.copyWith(primary: Colors.orange), // Optional
-            onCreatorTap: (creator) {
-              // Custom navigation or action when the creator's avatar/username is tapped
-              print('Tapped creator: ${creator.username}');
+            onCreatorTap: (username) {
+              // Custom navigation or action when the creator's username is tapped
+              print('Tapped creator: $username');
             },
             onShareTap: (post) {
               // Custom share handler (e.g. copy link, trigger system share sheet)
@@ -105,40 +105,19 @@ import 'package:flutter/material.dart';
 import 'package:lurp/lurp.dart';
 
 Widget buildCustomMockPoll() {
-  final mockCreator = LurpUser(
-    uid: 'user-123',
-    username: 'LurpDeveloper',
-    flatUsername: 'lurpdeveloper',
-    rank: 'Pro Creator',
-  );
-
   final mockPost = LurpPost(
-    id: 'mock-poll-id',
-    type: 'selection',
-    state: 'visible',
-    createdAt: DateTime.now(),
-    commentCount: 42,
-    upvoteCount: 156,
-    downvoteCount: 3,
-    creator: mockCreator,
-    topComments: [],
-    media: [],
-    siuRating: '',
     selection: SelectionPoll(
       title: 'What is your favorite Flutter state management solution?',
       options: [
-        PollOption(key: 'bloc', text: 'Bloc', voteCount: 450),
-        PollOption(key: 'riverpod', text: 'Riverpod', voteCount: 510),
-        PollOption(key: 'provider', text: 'Provider', voteCount: 220),
+        PollOption(text: 'Bloc', voteCount: 450),
+        PollOption(text: 'Riverpod', voteCount: 510),
+        PollOption(text: 'Provider', voteCount: 220),
       ],
-      siuVote: null,
-      voteCount: 1180,
     ),
   );
 
   return Lurp.local(
     post: mockPost,
-    onCreatorTap: (creator) => print('Clicked ${creator.username}'),
     onShareTap: (post) => print('Share clicked'),
   );
 }

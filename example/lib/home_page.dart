@@ -183,16 +183,16 @@ class _ExampleHomeScreenState extends State<ExampleHomeScreen> {
                           onCreatorTap: (creator) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(
-                                  'Tapped creator: ${creator.username}',
-                                ),
+                                content: Text('Tapped creator: $creator'),
                               ),
                             );
                           },
                           onShareTap: (post) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Sharing URL: ${post.fullUrl}'),
+                                content: Text(
+                                  'Sharing: ${post.fullUrl ?? post.title ?? 'post'}',
+                                ),
                               ),
                             );
                           },

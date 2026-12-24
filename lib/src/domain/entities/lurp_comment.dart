@@ -36,7 +36,7 @@ class LurpComment {
   }) {
     return LurpComment(
       id: id ?? '',
-      creator: creator ?? LurpUser.unknown(),
+      creator: creator ?? const LurpUser(username: LurpUser.unknownUsername),
       text: text ?? '',
       createdAt: createdAt ?? DateTime.now(),
       state: state ?? '',

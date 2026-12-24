@@ -5,11 +5,11 @@ import 'package:lurp/src/presentation/common/progress_indicator.dart';
 import 'package:lurp/src/data/lurp_api_service.dart';
 import 'package:lurp/src/domain/entities/lurp_comment.dart';
 import 'package:lurp/src/presentation/comments/comment_widget.dart';
-import 'package:lurp/src/domain/entities/lurp_post.dart';
+import 'package:lurp/src/domain/entities/remote_lurp_post.dart';
 
 class CommentsSectionContent extends StatefulWidget {
   const CommentsSectionContent({super.key, required this.post});
-  final LurpPost post;
+  final RemoteLurpPost post;
 
   @override
   State<CommentsSectionContent> createState() => _CommentsSectionContentState();

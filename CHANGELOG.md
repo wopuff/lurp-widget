@@ -1,6 +1,9 @@
 ## 0.4.0
 * **Breaking Change:** Renamed the `Lurp` constructor parameter `postId` to `id` (`Lurp(id: ...)`).
-* **Feature:** Renamed `MediaEntity` to `LurpMedia` and exported it from `package:lurp/lurp.dart` for `Lurp.local(...)` media support.
+* **Breaking Change:** Trimmed `LurpPost` to only expose local/display parameters (`selection`, `slider`, `rating`, `thought`, plus optional `creator` and `createdAt`). Backend-only fields (`id`, `slug`, `commentCount`, `media`, etc.) are now hidden in an internal remote subclass, and `LurpPost.path`/`LurpPost.fullUrl` are nullable for local posts.
+* **Breaking Change:** Changed `LurpPost.creator` and `Lurp.onCreatorTap` to use `String` (`username`) directly, and unexported internal `LurpUser`, `LurpComment`, and `LurpMedia` from `package:lurp/lurp.dart`.
+* **Breaking Change:** Renamed `siuVote` to `userVote` on `SelectionPoll`, `SliderPoll`, and `RatingPoll`, and removed unused validation constants and `post_type.dart`.
+* **Feature:** Added sensible optional defaults on `PollOption` (`key` defaults to `text`), `SelectionPoll` (`voteCount` auto-sums options), `SliderPoll`, and `RatingPoll`, and made the post menu adaptively hide unavailable actions (or the menu button itself when empty).
 * **Refactor:** Simplified the internal data layer by consolidating repository and usecase wrappers into `LurpApiService`, and removed unused `ReturnData` and `core/exceptions/` files.
 * **Testing:** Added unit and widget tests for `LurpPost` / `LurpPostModel` slug parsing, `LurpTheme` presets, and `Lurp.local` rendering.
 

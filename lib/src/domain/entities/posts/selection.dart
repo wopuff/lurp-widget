@@ -3,7 +3,13 @@ import 'package:lurp/src/domain/entities/posts/post_content.dart';
 /// Represents a single option in a selection poll.
 class PollOption {
   /// Creates a new [PollOption] instance.
-  PollOption({required this.key, required this.text, required this.voteCount});
+  ///
+  /// If [key] is omitted, it defaults to [text].
+  PollOption({
+    String? key,
+    required this.text,
+    required this.voteCount,
+  }) : key = key ?? text;
 
   /// The unique key identifying this option.
   final String key;
@@ -27,31 +33,20 @@ class PollOption {
   void decrementVoteCount() => voteCount--;
 }
 
-
 /// Represents a multiple-choice selection poll.
 class SelectionPoll implements Poll {
   /// Creates a new [SelectionPoll] instance.
+  ///
+  /// If [voteCount] is omitted, it is summed automatically from [options].
   SelectionPoll({
     required this.title,
     required this.options,
-    required this.siuVote,
-    required this.voteCount,
-  }) {
+    this.userVote,
+    int? voteCount,
+  }) : voteCount =
+           voteCount ??
+           options.fold(0, (sum, option) => sum + option.voteCount) {
     _updateStats(shuffleOptions: true);
-  }
-
-  /// Factory constructor for creating an empty poll template with optional parameter overrides.
-  factory SelectionPoll.fromEmpty({
-    String? title,
-    List<PollOption>? options,
-    String? siuVote,
-  }) {
-    return SelectionPoll(
-      title: title ?? '',
-      options: options ?? [],
-      siuVote: siuVote ?? '',
-      voteCount: 0,
-    );
   }
 
   /// The title or question of the selection poll.
@@ -61,15 +56,15 @@ class SelectionPoll implements Poll {
   /// The list of options available in this poll.
   final List<PollOption> options;
 
-  /// The key of the option chosen by the currently signed-in user (SIU), if any.
-  String? siuVote;
+  /// The key of the option chosen by the user, if any.
+  String? userVote;
 
   /// The total count of votes cast in this poll.
   @override
   int voteCount;
 
   @override
-  bool get hasVoted => siuVote != null && siuVote!.isNotEmpty;
+  bool get hasVoted => userVote != null && userVote!.isNotEmpty;
 
   /// The total number of options in the poll.
   int get optionCount => options.length;
@@ -77,30 +72,9 @@ class SelectionPoll implements Poll {
   /// Voted option groups, grouped by vote count (highest to lowest).
   List<List<PollOption>> votedOptionGroups = <List<PollOption>>[];
 
-  /// Customized text displaying comment prompts.
-  String viewCommentsText = 'Create a comment!';
-
-  /// The minimum number of options allowed in a selection poll.
-  static const int minOptionCount = 2;
-
-  /// The maximum number of options allowed in a selection poll.
-  static const int maxOptionCount = 6;
-
-  /// The minimum length required for the poll's title.
-  static const int minTitleLength = 11;
-
-  /// The maximum length allowed for the poll's title.
-  static const int maxTitleLength = 227;
-
-  /// The minimum length required for any poll option's text.
-  static const int minOptionLength = 1;
-
-  /// The maximum length allowed for any poll option's text.
-  static const int maxOptionLength = 199;
-
   /// Casts a vote on [voteOption].
   void addVote(PollOption? voteOption) {
-    if (voteOption == null || siuVote != null) return;
+    if (voteOption == null || userVote != null) return;
 
     for (var option in options) {
       if (option.key == voteOption.key) {
@@ -110,25 +84,25 @@ class SelectionPoll implements Poll {
     }
 
     voteCount++;
-    siuVote = voteOption.key;
+    userVote = voteOption.key;
 
     _updateStats();
   }
 
-  /// Removes the currently signed-in user's vote from the poll.
+  /// Removes the user's vote from the poll.
   @override
   void removeVote() {
-    if (siuVote == null || siuVote!.isEmpty) return;
+    if (userVote == null || userVote!.isEmpty) return;
 
     for (var option in options) {
-      if (option.key == siuVote) {
+      if (option.key == userVote) {
         option.decrementVoteCount();
         break;
       }
     }
 
     voteCount--;
-    siuVote = null;
+    userVote = null;
 
     _updateStats();
   }
@@ -171,7 +145,6 @@ class SelectionPoll implements Poll {
               group.isNotEmpty && group.first.voteCount > 0,
         )
         .toList();
-    votedOptionGroups = votedOptionGroups;
 
     // sort option groups with highest vote count first
     groupedOptions.sort(

@@ -72,8 +72,8 @@ class Lurp extends StatefulWidget {
   final LurpPost? _post;
   final String? _postId;
 
-  /// Callback function triggered when the user taps on the post creator's avatar or username.
-  final void Function(LurpUser creator)? onCreatorTap;
+  /// Callback function triggered when the user taps on the post creator's username.
+  final void Function(String username)? onCreatorTap;
 
   /// Callback function triggered when the user taps the share button on the post.
   final void Function(LurpPost post)? onShareTap;
@@ -86,7 +86,7 @@ class Lurp extends StatefulWidget {
 }
 
 class _LurpState extends State<Lurp> {
-  Future<LurpPost?>? _postFuture;
+  Future<RemoteLurpPost?>? _postFuture;
 
   @override
   void initState() {
@@ -113,8 +113,8 @@ class _LurpState extends State<Lurp> {
   void _sharePost(BuildContext context, LurpPost post) {
     if (widget.onShareTap != null) {
       widget.onShareTap!(post);
-    } else {
-      Clipboard.setData(ClipboardData(text: post.fullUrl));
+    } else if (post.fullUrl != null) {
+      Clipboard.setData(ClipboardData(text: post.fullUrl!));
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Link copied to clipboard!'),
@@ -124,12 +124,73 @@ class _LurpState extends State<Lurp> {
     }
   }
 
+  bool _hasCreator(LurpPost post) =>
+      post.creator != null &&
+      post.creator!.isNotEmpty &&
+      post.creator != LurpUser.unknownUsername;
+
+  bool _hasMenuItems(LurpPost post) =>
+      _hasCreator(post) ||
+      post.fullUrl != null ||
+      widget.onShareTap != null ||
+      post.createdAt != null;
+
   Future<void> _showPostMenu(BuildContext buttonContext, LurpPost post) async {
     final theme = Theme.of(buttonContext);
     final iconColor = theme.colorScheme.onSurface;
     final mutedColor = iconColor.dim(0.6);
     final textStyle = theme.textTheme.bodyMedium?.copyWith(color: iconColor);
     final mutedStyle = theme.textTheme.bodyMedium?.copyWith(color: mutedColor);
+
+    final items = <PopupMenuEntry<String>>[
+      if (_hasCreator(post))
+        PopupMenuItem<String>(
+          value: 'creator',
+          enabled: widget.onCreatorTap != null || post is RemoteLurpPost,
+          child: Row(
+            spacing: 12,
+            children: [
+              Icon(Icons.person_outline, color: iconColor, size: 18),
+              Text('@${post.creator!}', style: textStyle),
+            ],
+          ),
+        ),
+      if (post.fullUrl != null)
+        PopupMenuItem<String>(
+          value: 'open',
+          child: Row(
+            spacing: 12,
+            children: [
+              Icon(Icons.open_in_new, color: iconColor, size: 18),
+              Text('Open on Lurp', style: textStyle),
+            ],
+          ),
+        ),
+      if (widget.onShareTap != null || post.fullUrl != null)
+        PopupMenuItem<String>(
+          value: 'share',
+          child: Row(
+            spacing: 12,
+            children: [
+              Icon(Icons.share_outlined, color: iconColor, size: 18),
+              Text('Share', style: textStyle),
+            ],
+          ),
+        ),
+      if (post.createdAt != null)
+        PopupMenuItem<String>(
+          enabled: false,
+          child: Row(
+            spacing: 12,
+            children: [
+              Icon(Icons.schedule, color: mutedColor, size: 18),
+              Text(DateFormat.dateToWords(post.createdAt!), style: mutedStyle),
+            ],
+          ),
+        ),
+    ];
+
+    if (items.isEmpty) return;
 
     final renderBox = buttonContext.findRenderObject() as RenderBox;
     final overlay =
@@ -154,63 +215,22 @@ class _LurpState extends State<Lurp> {
       color: theme.colorScheme.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      items: <PopupMenuEntry<String>>[
-        PopupMenuItem<String>(
-          value: 'creator',
-          child: Row(
-            spacing: 12,
-            children: [
-              Icon(Icons.person_outline, color: iconColor, size: 18),
-              Text('@${post.creator.username}', style: textStyle),
-            ],
-          ),
-        ),
-        PopupMenuItem<String>(
-          value: 'open',
-          child: Row(
-            spacing: 12,
-            children: [
-              Icon(Icons.open_in_new, color: iconColor, size: 18),
-              Text('Open on Lurp', style: textStyle),
-            ],
-          ),
-        ),
-        PopupMenuItem<String>(
-          value: 'share',
-          child: Row(
-            spacing: 12,
-            children: [
-              Icon(Icons.share_outlined, color: iconColor, size: 18),
-              Text('Share', style: textStyle),
-            ],
-          ),
-        ),
-        PopupMenuItem<String>(
-          enabled: false,
-          child: Row(
-            spacing: 12,
-            children: [
-              Icon(Icons.schedule, color: mutedColor, size: 18),
-              Text(DateFormat.dateToWords(post.createdAt), style: mutedStyle),
-            ],
-          ),
-        ),
-      ],
+      items: items,
     );
 
     if (!mounted || selected == null) return;
 
-    if (selected == 'open') {
+    if (selected == 'open' && post.fullUrl != null) {
       await launchUrl(
-        Uri.parse(post.fullUrl),
+        Uri.parse(post.fullUrl!),
         mode: LaunchMode.externalApplication,
       );
-    } else if (selected == 'creator') {
+    } else if (selected == 'creator' && post.creator != null) {
       if (widget.onCreatorTap != null) {
-        widget.onCreatorTap!(post.creator);
-      } else {
+        widget.onCreatorTap!(post.creator!);
+      } else if (post is RemoteLurpPost && post.creatorUrl != null) {
         await launchUrl(
-          Uri.parse('${LurpConfig.baseUrl}/u/${post.creator.username}'),
+          Uri.parse(post.creatorUrl!),
           mode: LaunchMode.externalApplication,
         );
       }
@@ -246,27 +266,29 @@ class _LurpState extends State<Lurp> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: PostTitle(title: post.title!)),
-                const SizedBox(width: 8),
-                Builder(
-                  builder: (buttonContext) => PostInfoBarButton(
-                    iconAsset: Assets.menu,
-                    iconSize: 15.5,
-                    iconRotation: math.pi / 2,
-                    action: () => _showPostMenu(buttonContext, post),
+                if (_hasMenuItems(post)) ...[
+                  const SizedBox(width: 8),
+                  Builder(
+                    builder: (buttonContext) => PostInfoBarButton(
+                      iconAsset: Assets.menu,
+                      iconSize: 15.5,
+                      iconRotation: math.pi / 2,
+                      action: () => _showPostMenu(buttonContext, post),
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           )
-        else ...[
+        else if (_hasMenuItems(post)) ...[
           PostInfoBar(
             onMenuTap: (buttonContext) => _showPostMenu(buttonContext, post),
           ),
           const SizedBox(height: 6),
         ],
 
-        // potential image
-        if (post.media.isNotEmpty)
+        // potential image (remote posts only)
+        if (post is RemoteLurpPost && post.media.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(left: 10.0, right: 10.0, bottom: 10),
             child: PostMediaGallery(post: post),
@@ -330,7 +352,7 @@ class _LurpState extends State<Lurp> {
           ),
         ),
 
-        if (widget._post == null) ...[
+        if (widget._post == null && post is RemoteLurpPost) ...[
           const SizedBox(height: 7),
 
           // top comments
@@ -363,7 +385,7 @@ class _LurpState extends State<Lurp> {
             return _buildPostContent(context, widget._post!);
           }
 
-          return FutureBuilder<LurpPost?>(
+          return FutureBuilder<RemoteLurpPost?>(
             future: _postFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {

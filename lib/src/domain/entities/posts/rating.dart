@@ -1,4 +1,3 @@
-import 'package:lurp/src/domain/entities/posts/selection.dart';
 import 'package:lurp/src/domain/entities/posts/post_content.dart';
 
 /// Represents a star-rating poll where users can cast numeric votes.
@@ -6,10 +5,10 @@ class RatingPoll implements Poll {
   /// Creates a new [RatingPoll] instance.
   RatingPoll({
     required this.title,
-    required this.siuVote,
     required this.averageValue,
     required this.voteCount,
-    required this.starCount,
+    this.userVote,
+    this.starCount = defaultStarCount,
   });
 
   /// The title or question of the rating poll.
@@ -27,59 +26,53 @@ class RatingPoll implements Poll {
   int voteCount;
 
   @override
-  bool get hasVoted => siuVote != null;
+  bool get hasVoted => userVote != null;
 
-  /// The vote value cast by the currently signed-in user (SIU), if any.
-  int? siuVote;
+  /// The vote value cast by the user, if any.
+  int? userVote;
 
-  /// The helper that guarantees a non-zero count of stars, falling back to [defaultStarCount].
+  /// Guarantees a non-zero count of stars, falling back to [defaultStarCount].
   int get safeStarCount => starCount <= 0 ? defaultStarCount : starCount;
 
-  /// The string representation of the currently signed-in user's vote.
-  String get formattedVote => (siuVote ?? 0).toStringAsFixed(1);
+  /// The formatted representation of the user's vote.
+  String get formattedVote => (userVote ?? 0).toStringAsFixed(1);
 
-  /// The string representation of the average vote score.
+  /// The formatted representation of the average vote score.
   String get formattedAverage => averageValue.toStringAsFixed(1);
-
-  /// The minimum length required for the poll's title.
-  static const int minTitleLength = SelectionPoll.minTitleLength;
-
-  /// The maximum length allowed for the poll's title.
-  static const int maxTitleLength = SelectionPoll.maxTitleLength;
 
   /// The default maximum stars/options for a rating poll if none is provided.
   static const int defaultStarCount = 5;
 
   /// Casts a new vote in the poll with [newValue].
   void addVote(int newValue) {
-    if (siuVote != null) return;
+    if (userVote != null) return;
 
     if (voteCount <= 0) {
       averageValue = newValue.toDouble();
       voteCount = 1;
-      siuVote = newValue;
+      userVote = newValue;
       return;
     }
 
     averageValue = (averageValue * voteCount + newValue) / (voteCount + 1);
     voteCount++;
-    siuVote = newValue;
+    userVote = newValue;
   }
 
-  /// Removes the currently signed-in user's vote from the poll.
+  /// Removes the user's vote from the poll.
   @override
   void removeVote() {
-    if (siuVote == null) return;
+    if (userVote == null) return;
 
     if (voteCount <= 1) {
       averageValue = 0;
       voteCount = 0;
-      siuVote = null;
+      userVote = null;
       return;
     }
 
-    averageValue = (averageValue * voteCount - siuVote!) / (voteCount - 1);
+    averageValue = (averageValue * voteCount - userVote!) / (voteCount - 1);
     voteCount--;
-    siuVote = null;
+    userVote = null;
   }
 }

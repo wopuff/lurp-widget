@@ -33,7 +33,7 @@ class _RatingWidgetState extends State<RatingWidget> {
     final totalStars = poll.starCount <= 0 ? 5 : poll.starCount;
     final averageValue = poll.averageValue;
 
-    final currentVoteValue = poll.siuVote ?? 0;
+    final currentVoteValue = poll.userVote ?? 0;
     final selectedStarsCount = currentVoteValue;
 
     return Column(

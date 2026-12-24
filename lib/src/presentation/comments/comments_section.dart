@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lurp/src/core/utils/string_utils.dart';
 import 'package:lurp/src/presentation/common/bottom_sheet.dart';
 import 'package:lurp/src/presentation/comments/comments_section_content.dart';
-import 'package:lurp/src/domain/entities/lurp_post.dart';
+import 'package:lurp/src/domain/entities/remote_lurp_post.dart';
 
 class CommentsSection extends StatelessWidget {
   const CommentsSection({super.key, required this.post});
-  final LurpPost post;
+  final RemoteLurpPost post;
 
   void show(BuildContext context) {
     CustomBottomSheet bottomSheet = CustomBottomSheet(

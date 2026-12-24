@@ -6,9 +6,6 @@ export 'src/presentation/lurp_widget.dart';
 export 'src/core/theme/lurp_theme.dart';
 
 export 'src/domain/entities/lurp_post.dart';
-export 'src/domain/entities/lurp_comment.dart';
-export 'src/domain/entities/lurp_user.dart';
-export 'src/domain/entities/lurp_media.dart';
 
 export 'src/domain/entities/posts/rating.dart';
 export 'src/domain/entities/posts/selection.dart';

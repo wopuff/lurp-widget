@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:lurp/src/core/assets.dart';
-import 'package:lurp/src/domain/entities/lurp_post.dart';
+import 'package:lurp/src/domain/entities/remote_lurp_post.dart';
 import 'package:lurp/src/presentation/common/icon_asset.dart';
 
 class PostMediaGallery extends StatelessWidget {
   const PostMediaGallery({super.key, required this.post});
-  final LurpPost post;
+  final RemoteLurpPost post;
 
   void _openFullScreenViewer(BuildContext context, String url) {
     Navigator.of(context).push(

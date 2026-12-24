@@ -23,11 +23,11 @@ class LurpCommentModel {
     try {
       return LurpCommentModel(
         id: data['id'] ?? 'unknown_id',
-        auhtorId: data['authorId'] ?? LurpUser.unknownUid,
+        auhtorId: data['authorId'] ?? '',
         authorUsername: data['authorUsername'] ?? LurpUser.unknownUsername,
         authorFlatUsername:
             data['authorFlatUsername'] ?? LurpUser.unknownUsername,
-        authorRank: data['authorRank'] ?? LurpUser.defaultRank,
+        authorRank: data['authorRank'] ?? 'member',
         replyToAuthorUsername: data['replyToAuthorUsername'],
         createdByCurrentUser: data['createdByCurrentUser'] ?? false,
         currentUserReaction: data['currentUserReaction'],
@@ -47,10 +47,10 @@ class LurpCommentModel {
   factory LurpCommentModel.unknown() {
     return LurpCommentModel(
       id: 'unknown_id',
-      auhtorId: LurpUser.unknownUid,
+      auhtorId: '',
       authorUsername: LurpUser.unknownUsername,
       authorFlatUsername: LurpUser.unknownUsername,
-      authorRank: LurpUser.defaultRank,
+      authorRank: 'member',
       createdByCurrentUser: false,
       currentUserReaction: null,
       replyToAuthorUsername: null,
@@ -83,11 +83,9 @@ class LurpCommentModel {
   final int replyCount;
 
   LurpComment toEntity() {
-    final creator = LurpUser.fromEmpty(
-      uid: auhtorId,
+    final creator = LurpUser(
       username: authorUsername,
       flatUsername: authorFlatUsername,
-      rank: authorRank,
     );
 
     return LurpComment(

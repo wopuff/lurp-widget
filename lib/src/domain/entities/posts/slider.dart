@@ -1,18 +1,22 @@
-import 'package:lurp/src/domain/entities/posts/selection.dart';
 import 'package:lurp/src/domain/entities/posts/post_content.dart';
 
 /// Represents a slider-based poll where users can vote by choosing a value along a range.
+///
+/// By default ([valueStart] = `0`, [valueEnd] = `1`), [averageValue], [votes],
+/// and [userVote] are normalized between `0.0` and `1.0` and formatted on a
+/// `0`–`10` scale. When a custom [valueStart] or [valueEnd] is provided, values
+/// are expected directly in the `[valueStart, valueEnd]` range and formatted as-is.
 class SliderPoll implements Poll {
   /// Creates a new [SliderPoll] instance.
   SliderPoll({
     required this.title,
-    required this.siuVote,
     required this.averageValue,
     required this.voteCount,
-    required this.votes,
-    required this.valueStart,
-    required this.valueEnd,
-    required this.valueSegments,
+    this.userVote,
+    this.votes = const [],
+    this.valueStart,
+    this.valueEnd,
+    this.valueSegments,
   }) {
     _updateStats();
   }
@@ -21,7 +25,7 @@ class SliderPoll implements Poll {
   @override
   final String title;
 
-  /// The list of existing votes (stored or normalized).
+  /// The list of individual votes plotted as markers along the slider.
   List<double> votes;
 
   /// The running average value of all cast votes.
@@ -32,72 +36,66 @@ class SliderPoll implements Poll {
   int voteCount;
 
   @override
-  bool get hasVoted => siuVote != null;
+  bool get hasVoted => userVote != null;
 
-  /// The vote value chosen by the currently signed-in user (SIU), if any.
-  double? siuVote;
+  /// The vote value chosen by the user, if any.
+  double? userVote;
 
-  /// The starting value of the slider range.
+  /// The starting value of the slider range (defaults to `0`).
   double? valueStart;
 
-  /// The ending value of the slider range.
+  /// The ending value of the slider range (defaults to `1`).
   double? valueEnd;
 
   /// The number of discrete segments the slider range is divided into.
   int? valueSegments;
 
-  /// The string representation of the currently signed-in user's vote.
-  String get formattedVote => ((siuVote ?? 0) * 10).toStringAsFixed(1);
+  /// The formatted representation of the user's vote.
+  String get formattedVote => ((userVote ?? 0) * 10).toStringAsFixed(1);
 
-  /// The string representation of the average vote score.
+  /// The formatted representation of the average vote score.
   String get formattedAverage => (averageValue * 10).toStringAsFixed(1);
-
-  /// The minimum length required for the poll's title.
-  static const int minTitleLength = SelectionPoll.minTitleLength;
-
-  /// The maximum length allowed for the poll's title.
-  static const int maxTitleLength = SelectionPoll.maxTitleLength;
 
   /// Casts a new vote in the poll with [newValue].
   void addVote(double newValue) {
-    if (siuVote != null) return;
+    if (userVote != null) return;
 
     if (voteCount <= 0) {
       averageValue = newValue;
       voteCount = 1;
-      siuVote = newValue;
+      userVote = newValue;
       return;
     }
 
     averageValue = (averageValue * voteCount + newValue) / (voteCount + 1);
 
     voteCount++;
-    siuVote = newValue;
+    userVote = newValue;
   }
 
-  /// Removes the currently signed-in user's vote from the poll.
+  /// Removes the user's vote from the poll.
   @override
   void removeVote() {
-    if (siuVote == null) return;
+    if (userVote == null) return;
 
     if (voteCount <= 1) {
       averageValue = 0;
       voteCount = 0;
-      siuVote = null;
+      userVote = null;
       return;
     }
 
-    averageValue = (averageValue * voteCount - siuVote!) / (voteCount - 1);
+    averageValue = (averageValue * voteCount - userVote!) / (voteCount - 1);
 
     voteCount--;
-    siuVote = null;
+    userVote = null;
   }
 
   /// Updates internal stats by deduplicating and cleaning up the vote list.
   void _updateStats() {
     final uniqueVotes = votes.toSet();
-    if (siuVote != null) {
-      uniqueVotes.remove(siuVote);
+    if (userVote != null) {
+      uniqueVotes.remove(userVote);
     }
     votes = uniqueVotes.toList();
   }

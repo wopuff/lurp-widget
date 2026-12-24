@@ -57,7 +57,7 @@ class LurpPostModel {
         slug: data['slug']?.toString(),
         type: data['type']?.toString() ?? 'unknown_type',
         state: data['state']?.toString() ?? 'unknown_state',
-        authorId: data['authorId']?.toString() ?? LurpUser.unknownUid,
+        authorId: data['authorId']?.toString() ?? '',
         authorUsername:
             data['authorUsername']?.toString() ?? LurpUser.unknownUsername,
         authorFlatUsername:
@@ -115,7 +115,7 @@ class LurpPostModel {
       id: 'unknown_id',
       type: 'unknown_type',
       state: 'unknown_state',
-      authorId: LurpUser.unknownUid,
+      authorId: '',
       authorUsername: LurpUser.unknownUsername,
       authorFlatUsername: LurpUser.unknownUsername,
       authorRank: 'member',
@@ -167,12 +167,11 @@ class LurpPostModel {
     return null;
   }
 
-  LurpPost toEntity() {
+  RemoteLurpPost toEntity() {
     SelectionPoll? poll;
     ThoughtPost? thought;
     SliderPoll? slider;
     RatingPoll? rating;
-    RankingPoll? ranking;
 
     switch (type) {
       case 'thought':
@@ -193,7 +192,7 @@ class LurpPostModel {
           poll = SelectionPoll(
             title: title ?? '',
             options: mappedOptions,
-            siuVote: userVoteOption,
+            userVote: userVoteOption,
             voteCount: voteCount,
           );
         }
@@ -202,7 +201,7 @@ class LurpPostModel {
         slider = SliderPoll(
           title: title ?? '',
           averageValue: averageValue ?? 0,
-          siuVote: userVoteValue,
+          userVote: userVoteValue,
           voteCount: voteCount,
           votes: valueVotes ?? [],
           valueStart: valueStart,
@@ -215,7 +214,7 @@ class LurpPostModel {
           title: title ?? '',
           voteCount: voteCount,
           averageValue: averageValue ?? 0,
-          siuVote: userVoteValue?.toInt(),
+          userVote: userVoteValue?.toInt(),
           starCount: starCount ?? RatingPoll.defaultStarCount,
         );
         break;
@@ -223,12 +222,8 @@ class LurpPostModel {
         break;
     }
 
-    final creator = LurpUser.fromEmpty(
-      uid: authorId,
-      username: authorUsername,
-      flatUsername: authorFlatUsername,
-      rank: authorRank,
-    );
+    final hasKnownCreator =
+        authorUsername.isNotEmpty && authorUsername != LurpUser.unknownUsername;
 
     final mappedMedia =
         media?.map((m) {
@@ -240,24 +235,18 @@ class LurpPostModel {
         }).toList() ??
         [];
 
-    return LurpPost(
+    return RemoteLurpPost(
       id: id,
       slug: slug,
-      creator: creator,
-      type: type,
-      state: state,
-      createdAt: createdAt,
       commentCount: commentCount,
-      upvoteCount: likeCount,
-      downvoteCount: dislikeCount,
-      topComments: null,
+      creator: hasKnownCreator ? authorUsername : null,
+      creatorFlatUsername: hasKnownCreator ? authorFlatUsername : null,
+      createdAt: createdAt,
       media: mappedMedia,
-      siuRating: ratingFromData(userReaction) ?? '',
       selection: poll,
       thought: thought,
       slider: slider,
       rating: rating,
-      ranking: ranking,
     );
   }
 }

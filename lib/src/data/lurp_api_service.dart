@@ -10,7 +10,7 @@ class LurpApiService {
   static const int _initialCommentLimit = 7;
   static const int _paginationCommentLimit = 8;
 
-  Future<LurpPost?> getPost(String postId) async {
+  Future<RemoteLurpPost?> getPost(String postId) async {
     try {
       final result = await ApiClient.get('posts/slug/$postId');
       final data = result.data;
@@ -27,7 +27,7 @@ class LurpApiService {
     return null;
   }
 
-  Future<List<LurpComment>> getTopComments(LurpPost post) async {
+  Future<List<LurpComment>> getTopComments(RemoteLurpPost post) async {
     if (post.id.isEmpty) return [];
 
     try {
@@ -37,7 +37,7 @@ class LurpApiService {
 
       return commentsData
           .map((p) => LurpCommentModel.fromData(p).toEntity())
-          .where((comment) => !comment.creator.isUnknown())
+          .where((comment) => !comment.creator.isUnknown)
           .toList();
     } catch (e, st) {
       logger.e('getTopComments failed', error: e, stackTrace: st);
@@ -46,7 +46,7 @@ class LurpApiService {
   }
 
   Future<CommentsFeed> getCommentsFeed(
-    LurpPost post, {
+    RemoteLurpPost post, {
     String? cursor,
   }) async {
     if (post.commentCount == 0) {
@@ -71,7 +71,7 @@ class LurpApiService {
 
       final cleanedComments = commentsData
           .map((p) => LurpCommentModel.fromData(p).toEntity())
-          .where((c) => !c.creator.isUnknown())
+          .where((c) => !c.creator.isUnknown)
           .toList();
 
       return CommentsFeed(
