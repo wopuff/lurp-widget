@@ -7,5 +7,4 @@ class Assets {
   static const share = 'assets/share.svg';
   static const ratingStarBig = 'assets/rating_star_1.svg';
   static const ratingStarMedium = 'assets/rating_star_2.svg';
-  static const ratingStarSmall = 'assets/rating_star_3.svg';
 }

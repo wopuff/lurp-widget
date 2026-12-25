@@ -33,9 +33,6 @@ class _RatingWidgetState extends State<RatingWidget> {
     final totalStars = poll.starCount <= 0 ? 5 : poll.starCount;
     final averageValue = poll.averageValue;
 
-    final currentVoteValue = poll.userVote ?? 0;
-    final selectedStarsCount = currentVoteValue;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -45,7 +42,7 @@ class _RatingWidgetState extends State<RatingWidget> {
         LayoutBuilder(
           builder: (context, constraints) {
             final double starSize = constraints.maxWidth / totalStars;
-            const double artworkRatio = 0.55;
+            const double artworkRatio = 0.75;
 
             return SizedBox(
               height: starSize,
@@ -53,8 +50,6 @@ class _RatingWidgetState extends State<RatingWidget> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(totalStars, (index) {
                   final starIndexValue = index + 1;
-                  final isUserVotedStar =
-                      hasVoted && (starIndexValue <= selectedStarsCount);
 
                   return SizedBox(
                     width: starSize,
@@ -73,17 +68,18 @@ class _RatingWidgetState extends State<RatingWidget> {
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
-                              // 1. BACKGROUND GLOWING STAR
-                              if (isUserVotedStar)
-                                Center(
-                                  child: IconAsset(
-                                    Assets.ratingStarBig,
-                                    size: starSize,
-                                    color: colorScheme.onSurface,
+                              // 1. OUTLINE STAR
+                              Center(
+                                child: IconAsset(
+                                  Assets.ratingStarBig,
+                                  size: starSize,
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.35,
                                   ),
                                 ),
+                              ),
 
-                              // 2. BASE STAR
+                              // 2. UNFILLED INTERIOR STAR
                               Center(
                                 child: IconAsset(
                                   Assets.ratingStarMedium,
@@ -92,7 +88,7 @@ class _RatingWidgetState extends State<RatingWidget> {
                                 ),
                               ),
 
-                              // 3. CONDITIONAL INNER OVERLAY STAR (With Left-to-Right Wipe Animation)
+                              // 3. INNER OVERLAY STAR (With Left-to-Right Wipe Animation)
                               Builder(
                                 builder: (context) {
                                   bool shouldRender = false;
@@ -138,7 +134,7 @@ class _RatingWidgetState extends State<RatingWidget> {
                                             visibleArtworkRatio: artworkRatio,
                                           ),
                                           child: IconAsset(
-                                            Assets.ratingStarSmall,
+                                            Assets.ratingStarMedium,
                                             size: starSize,
                                             color: fillColor,
                                           ),

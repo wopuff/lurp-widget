@@ -7,6 +7,7 @@ class SliderMarkers extends StatelessWidget {
   const SliderMarkers({
     super.key,
     required this.votes,
+    this.userVote,
     required this.average,
     this.valueStart = 0,
     this.valueEnd = 1,
@@ -14,6 +15,7 @@ class SliderMarkers extends StatelessWidget {
   });
 
   final List<double> votes;
+  final double? userVote;
   final double average;
   final double valueStart;
   final double valueEnd;
@@ -50,6 +52,16 @@ class SliderMarkers extends StatelessWidget {
           fontSize: 13.5,
         );
 
+        final otherVotes = List<double>.from(votes);
+        if (userVote != null) {
+          final idx = otherVotes.indexWhere(
+            (v) => (v - userVote!).abs() < 0.0001,
+          );
+          if (idx != -1) {
+            otherVotes.removeAt(idx);
+          }
+        }
+
         final arrowWidget = IconAsset(
           Assets.arrowUp,
           size: arrowSize,
@@ -66,9 +78,9 @@ class SliderMarkers extends StatelessWidget {
           children: [
             // --- Individual votes (Circles) ---
             if (showStats)
-              for (int i = 0; i < votes.length; i++)
+              for (int i = 0; i < otherVotes.length; i++)
                 Positioned(
-                  left: xFor(votes[i], trackWidth) - 7.5,
+                  left: xFor(otherVotes[i], trackWidth) - 7.5,
                   top: 0,
                   bottom: 0,
                   child: IgnorePointer(

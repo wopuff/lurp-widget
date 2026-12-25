@@ -31,10 +31,11 @@ class _SliderWidgetState extends State<SliderWidget> {
     final maxVal = slider.valueEnd ?? 1;
     final hasDeviatingRange = minVal != 0 || maxVal != 1;
     final showMarkersOrLabels = widget.showResults || hasDeviatingRange;
+    final hasUserVote = slider.userVote != null;
 
     final displayValue = widget.showResults
-        ? slider.averageValue
-        : (_draggingValue ?? slider.averageValue);
+        ? (slider.userVote ?? slider.averageValue)
+        : (_draggingValue ?? minVal);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,12 +54,13 @@ class _SliderWidgetState extends State<SliderWidget> {
                     SliderTheme(
                       data: SliderTheme.of(context).copyWith(
                         trackHeight: 30,
-                        thumbShape: widget.showResults
-                            ? SliderComponentShape.noThumb
-                            : const RoundSliderThumbShape(
-                                enabledThumbRadius: 10,
-                              ),
-                        disabledActiveTrackColor: colorScheme.primary,
+                        tickMarkShape: widget.showResults
+                            ? SliderTickMarkShape.noTickMark
+                            : null,
+                        disabledThumbColor: colorScheme.onPrimary,
+                        disabledActiveTrackColor: hasUserVote
+                            ? colorScheme.secondary
+                            : colorScheme.primary,
                         disabledInactiveTrackColor: colorScheme.secondary,
                       ),
                       child: Slider(
@@ -66,11 +68,16 @@ class _SliderWidgetState extends State<SliderWidget> {
                         min: minVal,
                         max: maxVal,
                         divisions:
-                            (slider.valueSegments != null &&
-                                slider.valueSegments! > 0)
+                            !widget.showResults &&
+                                slider.valueSegments != null &&
+                                slider.valueSegments! > 0
                             ? slider.valueSegments
                             : null,
-                        activeColor: colorScheme.primary,
+                        padding: EdgeInsets.zero,
+                        thumbColor: colorScheme.onPrimary,
+                        activeColor: widget.showResults
+                            ? colorScheme.secondary
+                            : colorScheme.primary,
                         inactiveColor: colorScheme.secondary,
                         onChanged: widget.showResults
                             ? null
@@ -90,6 +97,7 @@ class _SliderWidgetState extends State<SliderWidget> {
                       Positioned.fill(
                         child: SliderMarkers(
                           votes: slider.votes,
+                          userVote: slider.userVote,
                           average: slider.averageValue,
                           valueStart: minVal,
                           valueEnd: maxVal,
